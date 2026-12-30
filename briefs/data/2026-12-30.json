@@ -2,10 +2,100 @@
   "date": "2026-12-30",
   "status": "DRAFT",
   "mode": "MOCK",
-  "coverage_window_utc": "2026-12-30T00:00:00Z / 2026-12-30T23:59:59Z",
+  "coverage_window_utc": "2026-12-29T15:45:15.037258Z / 2026-12-30T15:45:15.037258Z",
   "source_stats": {
-    "total_fetched": 0,
-    "failed_sources": []
+    "total_fetched": 39,
+    "ok_sources": [
+      {
+        "id": "wsj_markets",
+        "name": "WSJ Markets",
+        "section": "fed_macro",
+        "fetched": 61,
+        "in_window": 21
+      },
+      {
+        "id": "wsj_world",
+        "name": "WSJ World",
+        "section": "trump",
+        "fetched": 75,
+        "in_window": 18
+      },
+      {
+        "id": "openai_news",
+        "name": "OpenAI News",
+        "section": "semi_ai",
+        "fetched": 1492,
+        "in_window": 0
+      }
+    ],
+    "failed_sources": [
+      {
+        "id": "gnews_banks_macro",
+        "name": "Wall Street Bank Views",
+        "section": "investment_banks",
+        "reason": "ConnectTimeout: HTTPSConnectionPool(host='news.google.com', port=443): Max retries exceeded with url: /rss/search?q=(%22Goldman+Sachs%22+OR+%22Morgan+Stanley%22+OR+JPMorgan+OR+BofA+OR+Citigroup+OR"
+      },
+      {
+        "id": "gs_insights",
+        "name": "Goldman Sachs Insights",
+        "section": "investment_banks",
+        "reason": "HTTPError: 403 Client Error: Forbidden for url: https://www.goldmansachs.com/insights/rss.xml"
+      },
+      {
+        "id": "gnews_musk_x",
+        "name": "Musk & X Headlines (Fallback)",
+        "section": "x_headlines",
+        "reason": "ConnectTimeout: HTTPSConnectionPool(host='news.google.com', port=443): Max retries exceeded with url: /rss/search?q=(%22Elon+Musk%22+OR+SpaceX+OR+xAI)+(AI+OR+chip+OR+policy+OR+Tesla+OR+Fed+OR+tari"
+      },
+      {
+        "id": "gnews_mag7",
+        "name": "Magnificent 7 News",
+        "section": "mag7",
+        "reason": "ConnectTimeout: HTTPSConnectionPool(host='news.google.com', port=443): Max retries exceeded with url: /rss/search?q=(Apple+OR+Microsoft+OR+Nvidia+OR+Alphabet+OR+Google+OR+Amazon+OR+Meta+OR+Tesla)+"
+      },
+      {
+        "id": "gnews_fed",
+        "name": "Fed & Macro Data",
+        "section": "fed_macro",
+        "reason": "ConnectTimeout: HTTPSConnectionPool(host='news.google.com', port=443): Max retries exceeded with url: /rss/search?q=(Fed+OR+%22Federal+Reserve%22)+(%22rate+hike%22+OR+%22rate+cut%22+OR+Powell+OR+C"
+      },
+      {
+        "id": "bloomberg_markets",
+        "name": "Bloomberg Markets",
+        "section": "fed_macro",
+        "reason": "ConnectTimeout: HTTPSConnectionPool(host='feeds.bloomberg.com', port=443): Max retries exceeded with url: /markets/news.rss (Caused by ConnectTimeoutError(<HTTPSConnection(host='feeds.bloomberg.co"
+      },
+      {
+        "id": "gnews_trump",
+        "name": "Trump Policy & Geopolitics",
+        "section": "trump",
+        "reason": "ConnectTimeout: HTTPSConnectionPool(host='news.google.com', port=443): Max retries exceeded with url: /rss/search?q=Trump+(tariff+OR+trade+OR+chip+OR+%22export+control%22+OR+Fed+OR+tax+OR+sanction"
+      },
+      {
+        "id": "anthropic_news",
+        "name": "Anthropic News",
+        "section": "semi_ai",
+        "reason": "HTTPError: 404 Client Error: Not Found for url: https://www.anthropic.com/rss.xml"
+      },
+      {
+        "id": "bloomberg_tech",
+        "name": "Bloomberg Tech",
+        "section": "semi_ai",
+        "reason": "ConnectionError: HTTPSConnectionPool(host='feeds.bloomberg.com', port=443): Max retries exceeded with url: /technology/news.rss (Caused by NewConnectionError(\"HTTPSConnection(host='feeds.bloomberg."
+      },
+      {
+        "id": "gnews_semi",
+        "name": "Semiconductors & AI",
+        "section": "semi_ai",
+        "reason": "ConnectTimeout: HTTPSConnectionPool(host='news.google.com', port=443): Max retries exceeded with url: /rss/search?q=(Nvidia+OR+TSMC+OR+ASML+OR+semiconductor+OR+OpenAI+OR+Anthropic)+(%22export+cont"
+      },
+      {
+        "id": "wallstreetcn_live",
+        "name": "华尔街见闻 7x24",
+        "section": "cn_flash",
+        "reason": "ConnectTimeout: HTTPSConnectionPool(host='rsshub.app', port=443): Max retries exceeded with url: /wallstreetcn/live/global (Caused by ConnectTimeoutError(<HTTPSConnection(host='rsshub.app', port=4"
+      }
+    ]
   },
   "sections": {
     "investment_banks": {
