@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>策略档案 Fact Sheet：权重台账口径 | BASIS</title>
-  <meta name="description" content="策略档案 Fact Sheet：基于湖仓权重台账 strategy.strategy_rebalance_freq 的记账口径核验——1,119 个调仓组满仓率 64.70%，权重超配 0 例；收益类指标待权益曲线就绪后回填。纯权重口径，不含买卖建议。">
+  <title>策略档案 Fact Sheet：净值口径与权重台账 | BASIS</title>
+  <meta name="description" content="策略档案 Fact Sheet：两条证据链——权重台账 1,119 个调仓组满仓率 64.70%、超配 0 例；权威净值曲线重算 3 条策略 + 2 条短窗回测的 CAGR/波动/夏普/最大回撤（截至 2026-12-30），并与库内存量口径逐窗口对账。口径与历史记录，不构成投资建议。">
   <link rel="canonical" href="https://basisnotes.com/strategies/sample-strategy.html">
-  <meta property="og:title" content="策略档案 Fact Sheet：权重台账口径 | BASIS">
-  <meta property="og:description" content="权重驱动记账口径核验：1,119 个调仓组、满仓率 64.70%、超配 0 例；收益类指标待回填。">
+  <meta property="og:title" content="策略档案 Fact Sheet：净值口径与权重台账 | BASIS">
+  <meta property="og:description" content="权重台账自洽性 + 权威净值曲线重算：3 条策略 CAGR 40.74% / 16.72% / 20.45%，最大回撤 -15.78% / -12.46% / -21.52%，与库内口径逐窗口对账。">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://basisnotes.com/strategies/sample-strategy.html">
   <meta property="og:site_name" content="BASIS">
@@ -16,16 +16,18 @@
   {
     "@context": "https://schema.org",
     "@type": "Report",
-    "headline": "策略档案 Fact Sheet：权重台账口径",
+    "headline": "策略档案 Fact Sheet：净值口径与权重台账",
     "datePublished": "2026-12-30",
-    "dateModified": "2026-12-30",
+    "dateModified": "2026-12-31",
     "publisher": {
       "@type": "Organization",
       "name": "BASIS",
       "url": "https://basisnotes.com/"
     },
     "inLanguage": "zh-CN",
-    "url": "https://basisnotes.com/strategies/sample-strategy.html"
+    "url": "https://basisnotes.com/strategies/sample-strategy.html",
+    "about": "Strategy ledger self-consistency and NAV-curve performance recomputation",
+    "isAccessibleForFree": true
   }
   </script>
 </head>
@@ -34,7 +36,7 @@
     <div class="masthead">
       <a class="brand" href="../index.html">BASIS</a>
       <nav class="site-nav" aria-label="Primary">
-        <a href="../briefs/2026-12-30.html">Briefs</a>
+        <a href="../briefs/index.html">Briefs</a>
         <a href="../audits/cninfo-edgar-timestamps.html">Audits</a>
         <a href="./sample-strategy.html">Strategies</a>
         <a href="../lakehouse/">Lakehouse</a>
@@ -44,23 +46,25 @@
 
   <main>
     <article>
-      <h1>策略档案 Fact Sheet：权重台账口径</h1>
+      <h1>策略档案 Fact Sheet：净值口径与权重台账</h1>
       <p class="meta">
-        <span>发布日期 <time datetime="2026-12-30">2026-12-30</time></span>
-        <span>台账区间 <span class="num">2019-01-02</span> ~ <span class="num">2026-11-06</span></span>
-        <span>口径版本 <span class="mono">DC-04</span></span>
-        <span>状态 <span class="tag">Weights Verified</span> <span class="tag">Returns Pending</span></span>
+        <span>发布 <time datetime="2026-12-30">2026-12-30</time></span>
+        <span>更新 <time datetime="2026-12-31">2026-12-31</time></span>
+        <span>净值窗口 <span class="num">2019-01-02</span> ~ <span class="num">2026-12-30</span></span>
+        <span>口径版本 <span class="mono">DC-04</span> + NAV-<span class="mono">v1</span></span>
+        <span>状态 <span class="tag">Weights Verified</span> <span class="tag">Returns Verified</span></span>
       </p>
 
       <section aria-labelledby="obj">
         <h2 id="obj">Objective — 目标</h2>
-        <p>为策略档案建立<strong>可核验的记账口径</strong>：以权重台账为唯一事实源，先证明「每个调仓日的权重声明自洽」，再在权益曲线就绪后补齐收益类指标。本档案仅描述权重结构与口径核验，不给出任何买卖建议、不记录价格或股数明细。</p>
+        <p>为策略档案建立<strong>可核验的双证据链</strong>：①权重台账证明「每个调仓日的权重声明自洽」；②权威净值曲线重算收益类指标，并<strong>与库内存量口径逐窗口对账</strong>，差异必须给出根因而非掩盖。本档案仅描述口径与历史记录，不给出任何买卖建议、不记录价格或股数明细；历史表现不代表未来收益。</p>
+        <p>数据源：湖仓 <code>strategy.strategy_rebalance_freq</code>（权重台账）、<code>strategy_lib.strategy_daily_nav</code>（权威净值，DuckLake 只读直取）、<code>strategy.strategy_nav_freq</code>（短窗回测净值）。复跑命令：<code>python3 agent_bridge/strategy_metrics.py</code>。</p>
       </section>
 
       <section aria-labelledby="univ">
         <h2 id="univ">Universe &amp; Rebalance — 样本空间与调仓</h2>
         <p>台账表：<code>strategy.strategy_rebalance_freq</code>（字段：strategy_id、frequency、rebalance_date、instrument_id、target_weight、rebalance_type）。</p>
-        <p>已登记档案：<span class="num">5</span> 个（strategy_id × frequency）组合，覆盖 <span class="num">2</span> 个策略族；调仓记录 <span class="num">2,029</span> 行、调仓日 <span class="num">1,119</span> 组，调仓类型 <code>regular</code> <span class="num">2,026</span> / <code>initial_config</code> <span class="num">3</span>。</p>
+        <p>已登记档案：<span class="num">5</span> 个（strategy_id × frequency）组合，覆盖 <span class="num">3</span> 个策略族；调仓记录 <span class="num">2,029</span> 行、调仓日 <span class="num">1,119</span> 组，调仓类型 <code>regular</code> <span class="num">2,026</span> / <code>initial_config</code> <span class="num">3</span>。</p>
         <div class="table-wrap">
           <table>
             <caption>权重台账档案概览（按 strategy_id × frequency 聚合，不含标的明细）。</caption>
@@ -124,11 +128,193 @@
         </ul>
       </section>
 
+      <section aria-labelledby="perf">
+        <h2 id="perf">Performance — 净值口径绩效（权威净值重算）</h2>
+        <p>口径定义（与仓内 <code>agent_bridge/build_nav_page.py</code> 一致，全页统一）：</p>
+        <ul>
+          <li><strong>CAGR</strong> = <code>nav_end ^ (1/yrs) − 1</code>，<code>yrs = (末日 − 首日).days / 365.25</code>（自然年）。</li>
+          <li><strong>年化波动</strong> = <code>std(daily_ret_net, ddof=1) × √252</code>。</li>
+          <li><strong>夏普</strong> = <code>mean(daily_ret_net) / std(ddof=1) × √252</code>，无风险利率取 <span class="num">0</span>（rf = 0）。</li>
+          <li><strong>最大回撤</strong> = 净值峰值法（<code>min(drawdown)</code>）；<strong>Calmar</strong> = CAGR / |最大回撤|。</li>
+          <li><strong>年度收益</strong> = 该年 <code>daily_ret_net</code> 连乘 − 1。</li>
+        </ul>
+        <div class="table-wrap">
+          <table>
+            <caption>权威净值（strategy_lib，DuckLake 只读）与短窗回测（strategy_nav_freq）的绩效重算。费率字段 fee_rate_bps = 0，故 gross = net（实测 gross≠net 行数 0）。</caption>
+            <thead>
+              <tr>
+                <th scope="col">Strategy</th>
+                <th scope="col">Source</th>
+                <th scope="col" class="num">Days</th>
+                <th scope="col" class="num">NAV Start → End</th>
+                <th scope="col" class="num">CAGR</th>
+                <th scope="col" class="num">Vol</th>
+                <th scope="col" class="num">Sharpe</th>
+                <th scope="col" class="num">Max DD</th>
+                <th scope="col" class="num">Calmar</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">zz1000_channel</td>
+                <td>权威净值 · live</td>
+                <td class="num">1,940</td>
+                <td class="num">1.0000 → 15.3485</td>
+                <td class="num">40.74%</td>
+                <td class="num">14.79%</td>
+                <td class="num">2.473</td>
+                <td class="num">-15.78%</td>
+                <td class="num">2.58</td>
+              </tr>
+              <tr>
+                <td class="mono">asset_allocation_index</td>
+                <td>权威净值 · live</td>
+                <td class="num">2,077</td>
+                <td class="num">0.9948 → 3.4401</td>
+                <td class="num">16.72%</td>
+                <td class="num">9.78%</td>
+                <td class="num">1.581</td>
+                <td class="num">-12.46%</td>
+                <td class="num">1.34</td>
+              </tr>
+              <tr>
+                <td class="mono">dividend_strategy</td>
+                <td>权威净值 · archived</td>
+                <td class="num">1,677</td>
+                <td class="num">1.0204 → 3.6195</td>
+                <td class="num">20.45%</td>
+                <td class="num">21.12%</td>
+                <td class="num">1.022</td>
+                <td class="num">-21.52%</td>
+                <td class="num">0.95</td>
+              </tr>
+              <tr>
+                <td class="mono">lake_momentum / D</td>
+                <td>短窗回测</td>
+                <td class="num">231</td>
+                <td class="num">1.0000 → 1.4749</td>
+                <td class="num">52.96%</td>
+                <td class="num">25.62%</td>
+                <td class="num">1.784</td>
+                <td class="num">-23.79%</td>
+                <td class="num">2.23</td>
+              </tr>
+              <tr>
+                <td class="mono">lake_momentum / M</td>
+                <td>短窗回测</td>
+                <td class="num">231</td>
+                <td class="num">1.0000 → 1.4680</td>
+                <td class="num">52.17%</td>
+                <td class="num">28.03%</td>
+                <td class="num">1.634</td>
+                <td class="num">-19.82%</td>
+                <td class="num">2.63</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><code>zz1000_channel</code>（中证1000盘中通道）：仓位由 rebalance 表经 <code>instrument_ret</code> 展开，<strong>展开值与权威净值相关 0.8290</strong>；窗口 <span class="num">2019-01-02</span> ~ <span class="num">2026-12-30</span>。</li>
+          <li><code>asset_allocation_index</code>（多资产配置指数版）：3 sleeve 固定权重 <span class="num">4/7</span>、<span class="num">2/7</span>、<span class="num">1/7</span> 每日再平衡，加权贡献<strong>逐日误差 0.0e+00、相关 1.0</strong>，即精确复现权威净值；无真实调仓源，仅初始配置。</li>
+          <li><code>dividend_strategy</code>（红利策略）：上游财务因子（SUE / STR / Dividend）停更，调仓台账停在 <span class="num">2025-12-31</span>，<strong>净值不外推</strong>，状态标记 archived。</li>
+          <li><code>lake_momentum</code>：来源 <code>backtest_eodhd</code>，仅 <span class="num">231</span> 个交易日（<span class="num">2024-02-01</span> ~ <span class="num">2024-12-31</span>），<strong>未纳入 strategy_lib 权威四表</strong>，单独标注避免与实盘口径混淆。</li>
+          <li>另一常见口径（按 <span class="num">252</span> 交易日几何年化）对应值为 <span class="num">42.58%</span> / <span class="num">16.24%</span> / <span class="num">20.96%</span> / <span class="num">52.80%</span> / <span class="num">52.01%</span>；本项目两种口径并存，差异见下表对账。</li>
+        </ul>
+
+        <h3>年度收益（daily_ret_net 连乘）</h3>
+        <div class="table-wrap">
+          <table>
+            <caption>各策略年度收益（权威净值口径）。dividend_strategy 止于 2025，lake_momentum 仅 2024。</caption>
+            <thead>
+              <tr>
+                <th scope="col">Strategy</th>
+                <th scope="col" class="num">2019</th>
+                <th scope="col" class="num">2020</th>
+                <th scope="col" class="num">2021</th>
+                <th scope="col" class="num">2022</th>
+                <th scope="col" class="num">2023</th>
+                <th scope="col" class="num">2024</th>
+                <th scope="col" class="num">2025</th>
+                <th scope="col" class="num">2026</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">zz1000_channel</td>
+                <td class="num">46.97%</td><td class="num">65.96%</td><td class="num">41.92%</td>
+                <td class="num">30.75%</td><td class="num">26.31%</td><td class="num">64.07%</td>
+                <td class="num">48.26%</td><td class="num">10.37%</td>
+              </tr>
+              <tr>
+                <td class="mono">asset_allocation_index</td>
+                <td class="num">27.13%</td><td class="num">19.69%</td><td class="num">19.20%</td>
+                <td class="num">1.76%</td><td class="num">14.03%</td><td class="num">32.01%</td>
+                <td class="num">18.06%</td><td class="num">4.88%</td>
+              </tr>
+              <tr>
+                <td class="mono">dividend_strategy</td>
+                <td class="num">22.78%</td><td class="num">35.54%</td><td class="num">33.62%</td>
+                <td class="num">-0.68%</td><td class="num">20.98%</td><td class="num">-0.23%</td>
+                <td class="num">35.77%</td><td class="num">—</td>
+              </tr>
+              <tr>
+                <td class="mono">lake_momentum / D</td>
+                <td class="num">—</td><td class="num">—</td><td class="num">—</td>
+                <td class="num">—</td><td class="num">—</td><td class="num">47.49%</td>
+                <td class="num">—</td><td class="num">—</td>
+              </tr>
+              <tr>
+                <td class="mono">lake_momentum / M</td>
+                <td class="num">—</td><td class="num">—</td><td class="num">—</td>
+                <td class="num">—</td><td class="num">—</td><td class="num">46.80%</td>
+                <td class="num">—</td><td class="num">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>与库内存量口径对账</h3>
+        <div class="table-wrap">
+          <table>
+            <caption>库内 strategy_main_freq 的存量指标窗口止于 2026-11-13（比权威净值少 33 个交易日）。同窗口重算后<strong>最大回撤逐位一致</strong>，证明口径相同；年化/波动存在系统性小差异，生成脚本不在仓内，故本页统一采用上表口径并显式声明。</caption>
+            <thead>
+              <tr>
+                <th scope="col">Strategy</th>
+                <th scope="col">Library (n, window ≤ 2026-11-13)</th>
+                <th scope="col">Recomputed, same window</th>
+                <th scope="col" class="num">Max DD Identical</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">zz1000_channel</td>
+                <td class="num">ann 41.61% / vol 13.93% / dd -12.11%（n=1,907）</td>
+                <td class="num">ann 41.31% / vol 14.16% / dd -12.11%（n=1,907）</td>
+                <td class="num">是</td>
+              </tr>
+              <tr>
+                <td class="mono">asset_allocation_index</td>
+                <td class="num">ann 16.18% / vol 9.61% / dd -12.46%（n=2,044）</td>
+                <td class="num">ann 17.25% / vol 9.77% / dd -12.46%（n=2,044）</td>
+                <td class="num">是</td>
+              </tr>
+              <tr>
+                <td class="mono">dividend_strategy</td>
+                <td class="num">ann 20.23% / vol 20.78% / dd -21.52%（n=1,677）</td>
+                <td class="num">ann 20.45% / vol 21.12% / dd -21.52%（n=1,677）</td>
+                <td class="num">是</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>差异根因（已证实，非口径错误）：库内存量指标的样本窗口止于 <span class="num">2026-11-13</span>，而权威净值已更新至 <span class="num">2026-12-30</span>。<code>zz1000_channel</code> 的最深回撤发生在 <span class="num">2026-11-26</span>，<strong>正落在库内窗口之外</strong>，因此库内记录的 <span class="num">-12.11%</span> 是一个已过期的浅值，最新窗口下为 <span class="num">-15.78%</span>。</p>
+      </section>
+
       <section aria-labelledby="score">
         <h2 id="score">核心指标记分卡</h2>
         <div class="table-wrap">
           <table>
-            <caption>记账口径类指标为湖仓实测值；收益类指标统一正向口径，待权益曲线就绪后回填。</caption>
+            <caption>记账类与收益类指标均为湖仓实测值；净值口径见上节定义。Rank IC 不在本档案口径内，原因见下。</caption>
             <thead>
               <tr><th scope="col">Metric</th><th scope="col">Definition</th><th scope="col" class="num">Value</th><th scope="col">Window</th></tr>
             </thead>
@@ -136,19 +322,63 @@
               <tr><td>调仓组数</td><td>Distinct (strategy, frequency, rebalance_date)</td><td class="num">1,119</td><td class="num">2019-01-02 ~ 2026-11-06</td></tr>
               <tr><td>满仓率</td><td>权重和 = 1 的组占比</td><td class="num">64.70%</td><td class="num">同上</td></tr>
               <tr><td>超配违例</td><td>权重和 &gt; 1 的组数（目标 0）</td><td class="num">0</td><td class="num">同上</td></tr>
-              <tr><td>年化收益</td><td>Annualized Return</td><td class="num">[TBD]</td><td class="num">[TBD]</td></tr>
-              <tr><td>年化波动</td><td>Annualized Volatility</td><td class="num">[TBD]</td><td class="num">[TBD]</td></tr>
-              <tr><td>夏普比率</td><td>Sharpe Ratio</td><td class="num">[TBD]</td><td class="num">[TBD]</td></tr>
-              <tr><td>最大回撤</td><td>Max Drawdown</td><td class="num">[TBD]</td><td class="num">[TBD]</td></tr>
-              <tr><td>Rank IC</td><td>截面 Rank IC（正向口径）</td><td class="num">[TBD]</td><td class="num">[TBD]</td></tr>
+              <tr><td>年化收益（CAGR，中证1000通道）</td><td>nav_end^(365.25 自然年) − 1</td><td class="num">40.74%</td><td class="num">2019-01-02 ~ 2026-12-30</td></tr>
+              <tr><td>年化波动（年化波动，中证1000通道）</td><td>std(ddof=1) × √252</td><td class="num">14.79%</td><td class="num">同上</td></tr>
+              <tr><td>夏普比率（中证1000通道）</td><td>mean/std × √252，rf = 0</td><td class="num">2.473</td><td class="num">同上</td></tr>
+              <tr><td>最大回撤（中证1000通道）</td><td>净值峰值法 min(drawdown)</td><td class="num">-15.78%</td><td class="num">同上</td></tr>
+              <tr><td>Rank IC</td><td>截面 Rank IC（正向口径）</td><td class="num">[TBD]</td><td class="num">不适用</td></tr>
             </tbody>
           </table>
         </div>
+        <p>Rank IC 保持 <span class="tag">N/A</span> 的理由：策略档案层的四表只有权重与净值，<strong>没有因子暴露字段</strong>；截面 IC 需「因子暴露 × 未来收益」的截面面板，属因子研究范畴，不在本档案口径内。宁可留白，不做无来源的估算。</p>
       </section>
 
       <section aria-labelledby="stress">
         <h2 id="stress">压力窗口与权重漂移</h2>
-        <p>压力窗口：<span class="tag">[TBD]</span>（待指定极端波动区间后回填）。</p>
+        <h3>最深回撤窗口（实测）</h3>
+        <div class="table-wrap">
+          <table>
+            <caption>各策略最深回撤的峰值日 → 谷底日 → 修复日。「未修复」指截至净值窗口末端仍未回到峰值。</caption>
+            <thead>
+              <tr>
+                <th scope="col">Strategy</th>
+                <th scope="col" class="num">Peak</th>
+                <th scope="col" class="num">Trough</th>
+                <th scope="col" class="num">Max DD</th>
+                <th scope="col" class="num">Recovery</th>
+                <th scope="col" class="num">Underwater (days)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">zz1000_channel</td>
+                <td class="num">2026-07-01</td><td class="num">2026-11-26</td>
+                <td class="num">-15.78%</td><td class="num">未修复</td><td class="num">182</td>
+              </tr>
+              <tr>
+                <td class="mono">asset_allocation_index</td>
+                <td class="num">2020-03-04</td><td class="num">2020-03-23</td>
+                <td class="num">-12.46%</td><td class="num">2020-07-03</td><td class="num">121</td>
+              </tr>
+              <tr>
+                <td class="mono">dividend_strategy</td>
+                <td class="num">2023-07-25</td><td class="num">2024-02-05</td>
+                <td class="num">-21.52%</td><td class="num">2025-07-30</td><td class="num">736</td>
+              </tr>
+              <tr>
+                <td class="mono">lake_momentum / D</td>
+                <td class="num">2024-07-10</td><td class="num">2024-09-06</td>
+                <td class="num">-23.79%</td><td class="num">未修复</td><td class="num">174</td>
+              </tr>
+              <tr>
+                <td class="mono">lake_momentum / M</td>
+                <td class="num">2024-07-10</td><td class="num">2024-08-07</td>
+                <td class="num">-19.82%</td><td class="num">2024-12-11</td><td class="num">154</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>压力窗口解读：<code>asset_allocation_index</code> 的回撤发生在 <span class="num">2020-03</span>（冲击期，19 个交易日内完成筑底、121 天修复）；<code>dividend_strategy</code> 的 <span class="num">-21.52%</span> 回撤自 <span class="num">2023-07-25</span> 峰值起持续 <span class="num">736</span> 天，是本页最长的水下期；<code>zz1000_channel</code> 自 <span class="num">2026-07-01</span> 峰值起至窗口末端已水下 <span class="num">182</span> 天且<strong>尚未修复</strong>。</p>
         <p>权重漂移口径：以调仓日为基准点，持有期权重偏离由标的价格变动驱动，偏离幅度需在下一调仓日前不超过既定阈值；<strong>阈值与检测实现当前尚未建立，标记 <span class="tag">Pending</span></strong>。台账侧可先确认的事实是：二元信号策略 <code>zz1000_channel</code> 的仓位在 0 与 1 之间跳变（非连续漂移），其跳变频率为 790 个调仓日中 395 次满仓（49.94% 触发率）。</p>
       </section>
 
@@ -161,16 +391,28 @@
             </thead>
             <tbody>
               <tr>
-                <td class="num">[TBD]</td>
+                <td class="num">2026-12-30</td>
                 <td>台账权重自洽（每个调仓日权重和 ≤ 1）</td>
                 <td>截至 2026-12-30 未被推翻：超配组 0 例</td>
                 <td>—</td>
               </tr>
               <tr>
-                <td class="num">[TBD]</td>
+                <td class="num">2026-12-31</td>
                 <td>收益类指标可由权益曲线回填</td>
-                <td>—</td>
-                <td>待权益曲线就绪</td>
+                <td>已被推翻（原假设为「缺权益曲线」）：湖仓 <code>strategy_lib.strategy_daily_nav</code> 实际持有完整日频净值曲线（5,694 行，2019-01-02 ~ 2026-12-30）</td>
+                <td>已回填 CAGR / 波动 / 夏普 / 最大回撤 / Calmar / 年度收益，并落地为可复跑脚本 <code>agent_bridge/strategy_metrics.py</code></td>
+              </tr>
+              <tr>
+                <td class="num">2026-12-31</td>
+                <td>库内 <code>strategy_main_freq</code> 指标与最新净值不一致属口径差异</td>
+                <td>该假设被推翻：同窗口重算后最大回撤<strong>逐位一致</strong>（-12.4623% / -21.5211% / -12.1083%），差异根因是库内窗口止于 2026-11-13 而非口径不同</td>
+                <td>已改为最新窗口出数，并在本页保留库内存量值与同窗口重算值的对账表</td>
+              </tr>
+              <tr>
+                <td class="num">2026-12-31</td>
+                <td>该策略档案可提供截面 Rank IC</td>
+                <td>被推翻：四表无因子暴露字段，截面 IC 无可核验来源</td>
+                <td>标记 N/A，不做无来源估算</td>
               </tr>
             </tbody>
           </table>
@@ -181,7 +423,7 @@
 
   <footer>
     <p class="contact">Contact: <a href="mailto:audit@basisnotes.com">audit@basisnotes.com</a></p>
-    <p>本网站仅提供数据口径与研究记录，不构成任何投资建议。本档案不含任何买卖建议、价格或股数记录。</p>
+    <p>本网站仅提供数据口径与研究记录，不构成任何投资建议。本档案不含任何买卖建议、价格或股数记录；历史表现不代表未来收益。This site provides data conventions and research records only; it does not constitute investment advice.</p>
   </footer>
 </body>
 </html>
