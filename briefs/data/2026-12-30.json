@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-30",
+  "status": "DRAFT",
+  "mode": "MOCK",
+  "coverage_window_utc": "2026-12-30T00:00:00Z / 2026-12-30T23:59:59Z",
+  "source_stats": {
+    "total_fetched": 0,
+    "failed_sources": []
+  },
+  "sections": {
+    "investment_banks": {
+      "consensus_note": "最大预期差集中在通胀黏性是否迫使美联储在下次会议重新上调终端利率路径。",
+      "items": [
+        {
+          "institution": "Morgan Stanley",
+          "stance": "偏鹰",
+          "action": "上调加息预期",
+          "current_view": "年内剩余两次会议各加息 25bp，终端利率 4.75%-5.00%",
+          "key_driver": "核心服务通胀回落慢于预期，名义增长保持韧性",
+          "source_url": "https://news.google.com/rss/search?q=Morgan+Stanley+Fed"
+        },
+        {
+          "institution": "Goldman Sachs",
+          "stance": "中性偏鹰",
+          "action": "维持预测",
+          "current_view": "下次会议按兵不动概率 65%，首次降息时点推迟至下半年",
+          "key_driver": "就业增量放缓与工资增速仍高于 2% 通胀目标兼容水平",
+          "source_url": "https://www.goldmansachs.com/insights/rss.xml"
+        }
+      ]
+    },
+    "x_headlines": [
+      {
+        "author": "@elonmusk",
+        "published_at_utc": "2026-12-30T12:00:00Z",
+        "published_at_bj": "2026-12-30 20:00",
+        "us_market_session": "盘前",
+        "summary": "演示条目：就 AI 算力扩张与芯片采购节奏发表公开表态，未给出具体订单金额。",
+        "market_relevance": "可能影响 AI 加速卡供应链与数据中心 CapEx 预期，需以公司公告核验。",
+        "source_url": "https://news.google.com/rss/search?q=Elon+Musk+AI+chip",
+        "published_at_et": "2026-12-30T07:00:00-05:00"
+      }
+    ],
+    "mag7": [
+      {
+        "ticker": "NVDA",
+        "title": "演示条目：数据中心业务指引与出口合规进展",
+        "published_at_utc": "2026-12-30T15:30:00Z",
+        "published_at_bj": "2026-12-30 23:30",
+        "us_market_session": "盘中",
+        "summary": "演示条目：季度数据中心收入与下季指引保持增长，管理层提示部分区域出货受许可约束。",
+        "transmission_chain": [
+          "业绩与指引披露",
+          "AI 算力链盈利预期修正",
+          "上游代工与先进封装排产"
+        ],
+        "source_url": "https://news.google.com/rss/search?q=Nvidia+earnings+guidance",
+        "published_at_et": "2026-12-30T10:30:00-05:00"
+      },
+      {
+        "ticker": "MSFT",
+        "title": "演示条目：云业务资本开支节奏更新",
+        "published_at_utc": "2026-12-30T12:00:00Z",
+        "published_at_bj": "2026-12-30 20:00",
+        "us_market_session": "盘前",
+        "summary": "演示条目：云与 AI 基础设施 CapEx 维持上行，折旧年限假设未变更。",
+        "transmission_chain": [
+          "资本开支指引",
+          "数据中心电力与散热需求",
+          "自由现金流折现与估值分母"
+        ],
+        "source_url": "https://news.google.com/rss/search?q=Microsoft+CapEx+AI",
+        "published_at_et": "2026-12-30T07:00:00-05:00"
+      }
+    ],
+    "fed_macro": {
+      "data_releases": [
+        {
+          "indicator": "Core PCE YoY",
+          "previous": "2.8%",
+          "forecast": "2.9%",
+          "actual": "3.0%",
+          "published_at_utc": "2026-12-30T13:30:00Z",
+          "published_at_et": "2026-12-30T08:30:00-05:00",
+          "published_at_bj": "2026-12-30 21:30",
+          "us_market_session": "盘前"
+        }
+      ],
+      "events": [
+        {
+          "title": "演示条目：美联储官员就通胀路径表态",
+          "published_at_utc": "2026-12-30T15:30:00Z",
+          "published_at_bj": "2026-12-30 23:30",
+          "us_market_session": "盘中",
+          "summary": "演示条目：强调数据依赖，未预设下次会议结论；利率路径仍取决于后续通胀与就业读数。",
+          "source_url": "https://news.google.com/rss/search?q=Fed+Powell+inflation",
+          "published_at_et": "2026-12-30T10:30:00-05:00"
+        }
+      ]
+    },
+    "trump": [
+      {
+        "tag": "管制",
+        "title": "演示条目：芯片出口许可与关税口径调整",
+        "published_at_utc": "2026-12-30T21:00:00Z",
+        "published_at_bj": "2026-12-31 05:00",
+        "us_market_session": "盘后",
+        "summary": "演示条目：行政层面提出收紧特定制程设备出口许可并评估新一轮关税清单，具体生效日期待官方文本确认。",
+        "transmission_chain": [
+          "出口许可范围变化",
+          "半导体设备与代工订单再分配",
+          "全球科技板块风险溢价"
+        ],
+        "falsification_point": "若 30 日内未发布正式规则文本或豁免范围扩大至主要厂商，则收紧逻辑失效。",
+        "source_url": "https://news.google.com/rss/search?q=Trump+export+control+chip",
+        "published_at_et": "2026-12-30T16:00:00-05:00"
+      }
+    ],
+    "semi_ai": [
+      {
+        "tag": "供应链",
+        "title": "演示条目：先进封装产能与模型发布节奏",
+        "published_at_utc": "2026-12-30T12:00:00Z",
+        "published_at_bj": "2026-12-30 20:00",
+        "us_market_session": "盘前",
+        "summary": "演示条目：上游先进封装扩产计划与新一代模型训练投入同步上行，交付周期仍是主要约束。",
+        "transmission_chain": [
+          "封装与 HBM 产能扩张",
+          "AI 芯片交付周期",
+          "云厂商算力供给与推理单价"
+        ],
+        "falsification_point": "若下季度封装产能利用率低于 85%，则供给紧张假设需下修。",
+        "source_url": "https://news.google.com/rss/search?q=TSMC+ASML+semiconductor+CapEx",
+        "published_at_et": "2026-12-30T07:00:00-05:00"
+      }
+    ]
+  }
+}
