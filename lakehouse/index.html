@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>湖仓验收台 · DuckLake Governance Console | BASIS</title>
+<meta name="description" content="DuckLake 量化研究湖仓的只读验收面板：活跃表、视图、parquet 文件、字段 Schema 与 Tushare 文档映射，纯静态快照、零外部依赖。">
+<link rel="canonical" href="https://basisnotes.com/lakehouse/">
+<meta property="og:title" content="湖仓验收台 · DuckLake Governance Console | BASIS">
+<meta property="og:description" content="DuckLake 量化研究湖仓的只读验收面板：活跃表、视图、parquet 文件、字段 Schema 与文档映射。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://basisnotes.com/lakehouse/">
+<meta property="og:site_name" content="BASIS">
+<style>
+:root{
+  /* Material 3 Expressive — HCT 5-level dark tonal elevation */
+  --surface-container-lowest:#0a0c10;
+  --surface-container-low:#11151d;
+  --surface-container:#171c26;
+  --surface-container-high:#212836;
+  --surface-container-highest:#2c3343;
+  --on-surface:#e3e6ef;
+  --on-surface-variant:#a1a8b9;
+  --outline:#374052;
+  --outline-variant:#272e3c;
+  --primary:#adc7ff;
+  --primary-container:#2b3d63;
+  --on-primary-container:#dbe5ff;
+  --secondary-container:#2d3547;
+  --on-secondary-container:#dfe3f0;
+  --tertiary-container:#3a3154;
+  --on-tertiary-container:#eadcff;
+  --ok:#86d99c;
+  --warn:#f2cf7c;
+  --bad:#f2a2a2;
+  --scrim:rgba(5,7,11,.64);
+  --ease-emphasized:cubic-bezier(0.2,0.0,0.0,1.0);
+  --font-body:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans SC",sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  background:var(--surface-container-lowest);color:var(--on-surface);
+  font:14px/1.55 var(--font-body);-webkit-font-smoothing:antialiased;
+}
+body.embed{background:transparent}
+a{color:var(--primary);text-decoration:none}
+a:hover{text-decoration:underline}
+.mono,.num,td,th{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--on-surface-variant)}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.primary{color:var(--primary)}
+
+/* Top App Bar — tonal low + blur, no high-contrast border */
+header{
+  position:sticky;top:0;z-index:20;
+  background:rgba(17,21,29,.88);backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--outline-variant);
+  padding:14px 28px;display:flex;align-items:center;gap:14px;
+}
+body.embed header{display:none}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{
+  width:38px;height:38px;border-radius:14px;flex:none;
+  background:var(--primary-container);color:var(--primary);
+  display:grid;place-items:center;font:600 17px/1 var(--font-mono);
+}
+.brand h1{font-size:17px;margin:0;font-weight:650;letter-spacing:-.2px;white-space:nowrap}
+.brand .sub{font-size:11px;color:var(--on-surface-variant);letter-spacing:.2px}
+.tag{
+  font-size:11px;color:var(--on-surface-variant);
+  background:var(--surface-container-high);border-radius:999px;padding:4px 11px;white-space:nowrap;
+}
+.spacer{flex:1}
+button{
+  cursor:pointer;font:inherit;color:var(--on-surface);
+  background:var(--surface-container-high);border:0;border-radius:999px;padding:8px 16px;
+  transition:background 180ms var(--ease-emphasized),transform 180ms var(--ease-emphasized);
+}
+button:hover{background:var(--surface-container-highest)}
+button:active{transform:scale(.97)}
+button.tonal{background:var(--secondary-container);color:var(--on-secondary-container)}
+
+main{padding:22px 28px 72px;max-width:1640px;margin:0 auto}
+body.embed main{padding:12px 0 36px;max-width:none}
+
+/* Bento KPI grid — 24px radius, tonal surface steps */
+.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.kpi{
+  background:var(--surface-container);border-radius:24px;padding:18px 20px;
+  display:flex;flex-direction:column;justify-content:space-between;min-height:122px;
+  position:relative;overflow:hidden;
+}
+.kpi.lvl-low{background:var(--surface-container-low)}
+.kpi.lvl-high{background:var(--surface-container-high)}
+.kpi.span-3{grid-column:span 3}.kpi.span-4{grid-column:span 4}.kpi.span-6{grid-column:span 6}
+.kpi .k{font-size:11px;color:var(--on-surface-variant);letter-spacing:.4px;text-transform:uppercase}
+.kpi .v{font-size:30px;font-weight:650;line-height:1.2;margin:8px 0 4px;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:14px;font-weight:500;color:var(--on-surface-variant);margin-left:4px}
+.kpi .sub{font-size:11px;color:var(--on-surface-variant);font-variant-numeric:tabular-nums}
+.kpi .accent{position:absolute;right:18px;top:18px;width:7px;height:7px;border-radius:50%;background:var(--primary)}
+.kpi .accent.ok{background:var(--ok)}.kpi .accent.warn{background:var(--warn)}.kpi .accent.bad{background:var(--bad)}
+
+/* Section container — tonal low, 24px radius */
+section{
+  background:var(--surface-container-low);border-radius:24px;
+  margin-bottom:18px;overflow:hidden;
+}
+.sh{padding:16px 22px 8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sh h2{font-size:15px;margin:0;font-weight:600;letter-spacing:-.1px}
+.sh .hint{font-size:11px;color:var(--on-surface-variant)}
+.sb{padding:8px 22px 20px}
+
+/* Distribution bars */
+.bar-row{display:grid;grid-template-columns:150px 1fr 104px 78px;align-items:center;gap:12px;margin:7px 0;font-size:12px}
+.bar-row .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:8px;background:var(--surface-container-highest);border-radius:999px;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:999px;background:var(--primary);transition:width 420ms var(--ease-emphasized)}
+.bar-row .num{text-align:right;color:var(--on-surface-variant);font-size:11px}
+
+/* Expressive Filter Chips */
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 14px}
+.chip{
+  border-radius:999px;border:0;padding:9px 16px;font-size:12px;font-weight:550;
+  background:var(--surface-container-high);color:var(--on-surface-variant);
+  display:inline-flex;align-items:center;gap:8px;
+  transition:background 220ms var(--ease-emphasized),color 220ms var(--ease-emphasized),transform 220ms var(--ease-emphasized);
+}
+.chip:hover{background:var(--surface-container-highest);color:var(--on-surface)}
+.chip:active{transform:scale(.96)}
+.chip.on{background:var(--primary-container);color:var(--on-primary-container)}
+.chip .cnt{font-size:10px;opacity:.72;font-variant-numeric:tabular-nums}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+input,select{
+  background:var(--surface-container-high);color:var(--on-surface);
+  border:0;border-radius:999px;padding:10px 16px;font:inherit;font-size:12px;outline:none;
+  transition:background 180ms var(--ease-emphasized),box-shadow 180ms var(--ease-emphasized);
+}
+input:focus,select:focus{background:var(--surface-container-highest);box-shadow:0 0 0 2px var(--primary-container)}
+input.search{width:min(380px,100%);padding-left:40px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23a1a8b9' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:14px center;}
+select{border-radius:999px;padding-right:28px}
+.count{font-size:11px;color:var(--on-surface-variant);margin-left:auto;font-variant-numeric:tabular-nums}
+
+/* Table list — flat tonal rows, mono numeric columns */
+.tbl-wrap{overflow:auto;max-height:520px;border-radius:18px;background:var(--surface-container-lowest)}
+.sb .tbl-wrap,.dbody .tbl-wrap{background:var(--surface-container-lowest)}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{padding:9px 13px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--outline-variant)}
+th{
+  position:sticky;top:0;z-index:2;background:var(--surface-container-high);
+  color:var(--on-surface-variant);font-size:11px;font-weight:600;letter-spacing:.2px;
+}
+th.num,td.num{text-align:right}
+tbody tr{transition:background 140ms var(--ease-emphasized)}
+tbody tr:hover{background:var(--surface-container);cursor:pointer}
+tbody tr:last-child td{border-bottom:0}
+.dom-tag{
+  display:inline-block;font-size:10px;padding:3px 10px;border-radius:999px;
+  background:var(--secondary-container);color:var(--on-secondary-container);white-space:nowrap;
+}
+.dom-tag.fut{background:var(--tertiary-container);color:var(--on-tertiary-container)}
+.dom-tag.macro{background:#223b3a;color:#b9e6dc}
+.dom-tag.fin{background:#3a3328;color:#ecd9b4}
+.dom-tag.mkt{background:var(--primary-container);color:var(--on-primary-container)}
+.pill{
+  display:inline-block;font-size:10px;padding:2px 9px;border-radius:999px;
+  background:var(--surface-container-highest);color:var(--on-surface-variant);
+}
+.pill.mapped{background:#1c3326;color:var(--ok)}
+.pill.unmapped{background:#3a3020;color:var(--warn)}
+.badge-link{cursor:pointer}
+
+/* M3 Side Sheet — scrim + emphasized decelerate */
+.scrim{
+  position:fixed;inset:0;background:var(--scrim);z-index:40;
+  opacity:0;pointer-events:none;transition:opacity 320ms var(--ease-emphasized);
+  backdrop-filter:blur(2px);
+}
+.scrim.open{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;right:0;top:0;bottom:0;width:min(920px,94vw);z-index:50;
+  background:var(--surface-container-high);
+  display:flex;flex-direction:column;
+  transform:translateX(100%);transition:transform 380ms var(--ease-emphasized);
+  box-shadow:-24px 0 64px rgba(0,0,0,.38);
+}
+.sheet.open{transform:translateX(0)}
+.sh-head{padding:20px 24px 14px;display:flex;align-items:flex-start;gap:12px}
+.sh-head h3{margin:0;font-size:20px;font-weight:650;letter-spacing:-.3px;word-break:break-all}
+.sh-head .meta{margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.icon-btn{
+  width:36px;height:36px;border-radius:50%;flex:none;margin-left:auto;
+  background:var(--surface-container-highest);color:var(--on-surface-variant);
+  display:grid;place-items:center;font-size:20px;line-height:1;padding:0;
+}
+.tabs{display:flex;gap:6px;padding:0 24px 12px}
+.tabs button{
+  background:transparent;color:var(--on-surface-variant);border-radius:999px;
+  padding:8px 16px;font-size:12px;font-weight:550;
+}
+.tabs button.on{background:var(--primary-container);color:var(--on-primary-container)}
+.dbody{overflow:auto;padding:4px 24px 32px;flex:1}
+.dbody .tbl-wrap{max-height:none;border-radius:18px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 18px}
+.fact{background:var(--surface-container-highest);border-radius:18px;padding:12px 14px}
+.fact .k{font-size:10px;color:var(--on-surface-variant);text-transform:uppercase;letter-spacing:.4px}
+.fact .v{font-size:16px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums;word-break:break-all}
+.fact .s{font-size:10px;color:var(--on-surface-variant);margin-top:2px}
+.synth-note{
+  background:var(--tertiary-container);color:var(--on-tertiary-container);
+  border-radius:16px;padding:10px 14px;font-size:12px;margin:8px 0 14px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:8px 14px;font-size:12px;margin-bottom:12px}
+.kv .k{color:var(--on-surface-variant)}
+pre{
+  white-space:pre-wrap;word-break:break-word;background:var(--surface-container-lowest);
+  border-radius:14px;padding:12px;font-size:11px;max-height:220px;overflow:auto;margin:12px 0 0;
+}
+code{background:var(--surface-container-lowest);padding:1px 5px;border-radius:5px;font-family:var(--font-mono)}
+.empty{padding:32px;text-align:center;color:var(--on-surface-variant);font-size:12px}
+
+@media(max-width:1100px){
+  .kpi.span-3,.kpi.span-4{grid-column:span 6}
+  .bar-row{grid-template-columns:120px 1fr 90px 64px}
+}
+@media(max-width:680px){
+  header{padding:12px 16px}main{padding:14px 16px 48px}
+  .brand .sub,.tag{display:none}
+  .kpi.span-3,.kpi.span-4,.kpi.span-6{grid-column:span 12}
+  .sheet{width:100vw}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-mark">DL</div>
+    <div><h1>湖仓验收台</h1><div class="sub">DuckLake · Data Governance Console</div></div>
+  </div>
+  <span class="tag" id="mode-tag">--</span>
+  <span class="tag" id="time-tag">--</span>
+  <span class="spacer"></span>
+  <a class="tonal" href="../index.html" style="background:var(--secondary-container);color:var(--on-secondary-container);padding:6px 12px;border-radius:8px;font-size:13px;text-decoration:none">← BASIS</a>
+  <button class="tonal" onclick="loadAll()">刷新</button>
+</header>
+
+<main>
+  <div class="bento" id="kpis"></div>
+
+  <section>
+    <div class="sh"><h2>来源分布</h2><span class="hint">catalog 活跃表与活跃 parquet 体积</span></div>
+    <div class="sb" id="cats"></div>
+  </section>
+
+  <section>
+    <div class="sh"><h2>文档映射验收</h2><span class="hint">Tushare 网页文档 ↔ 湖库表</span></div>
+    <div class="sb" id="doc-check"></div>
+  </section>
+
+  <section>
+    <div class="sh"><h2>资产目录</h2><span class="hint" id="tbl-count"></span><span class="count" id="shown"></span></div>
+    <div class="sb">
+      <div class="chips" id="domain-chips"></div>
+      <div class="ctrl">
+        <input class="search" id="q" placeholder="检索表名 / 字段名 / 业务说明" oninput="renderTables()">
+        <select id="f-schema" onchange="renderTables()"><option value="">全部 schema</option></select>
+        <select id="f-doc" onchange="renderTables()">
+          <option value="">全部文档状态</option>
+          <option value="tushare_doc">已映射网页文档</option>
+          <option value="unmapped">未映射</option>
+          <option value="partial">字段未完全映射</option>
+        </select>
+        <button onclick="resetFilters()">清除筛选</button>
+      </div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>数据表</th><th>研究域</th><th>来源分类</th><th>文档标题 / api</th><th class="num">字段文档</th><th class="num">列</th><th class="num">文件</th><th class="num">体积 GiB</th><th class="num">行数</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+</main>
+
+<div class="scrim" id="scrim" onclick="closeSheet()"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="数据表详情">
+  <div class="sh-head">
+    <div>
+      <h3 class="mono" id="s-title"></h3>
+      <div class="meta" id="s-meta"></div>
+    </div>
+    <button class="icon-btn" onclick="closeSheet()" aria-label="关闭">×</button>
+  </div>
+  <div class="tabs">
+    <button class="on" id="tab-cols" onclick="switchTab('cols')">字段 Schema</button>
+    <button id="tab-prev" onclick="switchTab('prev')">示例行</button>
+    <button id="tab-doc" onclick="switchTab('doc')">网页文档</button>
+  </div>
+  <div class="dbody" id="dbody"></div>
+</aside>
+
+<script>
+const PARAMS=new URLSearchParams(location.search);
+const EMBED=PARAMS.get('embed')==='1';
+const PUBLIC_SNAP=PARAMS.get('public')==='1'||/\.github\.io$/.test(location.hostname);
+if(EMBED) document.body.classList.add('embed');
+
+let OV=null,TBS=[],SNAP=null,CUR=null,TAB='cols',LIVE=true,IDX=new Map(),DOMAIN='all';
+const DOMAINS=[
+  {k:'all',label:'全部资产'},
+  {k:'mkt',label:'股票行情与复权'},
+  {k:'fin',label:'财务与 PIT 公告'},
+  {k:'fut',label:'期货与利率'},
+  {k:'macro',label:'宏观与指数'},
+  {k:'base',label:'基础/视图'}
+];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('en-US');
+const gi=n=>Number(n||0).toFixed(3);
+
+function domainOf(x){
+  const t=(x.full||'').toLowerCase(), ti=(x.title||'').toLowerCase(), ct=(x.category||'').toLowerCase();
+  const td=(x.doc&&x.doc.description||'').toLowerCase();
+  const text=t+' '+ti+' '+ct+' '+td;
+  if(/fut|future|shibor|hibor|repo|bond|yield|treasury|rate|利率|期货|国债|债券/.test(text)) return 'fut';
+  if(/macro|index|gdp|cpi|ppi|pmi|sdr|gold|fx|外汇|宏观|指数|经济|货币|黄金|资金流|hsgt/.test(text)) return 'macro';
+  if(/income|balance|cashflow|fina|financial|ann|disclos|report|audit|dividend|holder|shareholder|profit|财务|利润|资产|现金流|公告|财报|分红|股东|业绩/.test(text)) return 'fin';
+  if(/daily|min|adj|tick|quote|ohlcv|eod|trade|price|vol|moneyflow|行情|复权|成交|分钟|日线/.test(text)) return 'mkt';
+  return 'base';
+}
+function domainMeta(k){return DOMAINS.find(d=>d.k===k)||DOMAINS[5];}
+
+function buildIndex(){
+  IDX.clear();
+  for(const d of (SNAP?Object.values(SNAP.details):[])){
+    if(!d||!d.columns) continue;
+    const cols=d.columns.map(c=>`${c.name} ${c.type} ${c.doc?.desc||''}`).join(' ').toLowerCase();
+    const doc=`${d.doc?.title||''} ${d.doc?.description||''} ${d.web_doc?.title||''} ${d.web_doc?.description||''}`.toLowerCase();
+    IDX.set(`${d.schema}.${d.table}`,cols+' '+doc);
+  }
+}
+
+async function loadAll(){
+  try{
+    const isLocal=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);const ro=isLocal?await fetch('/api/overview'):{ok:false};const rt=isLocal?await fetch('/api/tables'):{ok:false};
+    if(!ro.ok||!rt.ok||!ro.headers.get('content-type')?.includes('json')) throw new Error('static');
+    const [o,t]=await Promise.all([ro.json(),rt.json()]);
+    if(o.error||t.error) throw new Error(o.error||t.error);
+    LIVE=true;SNAP=null;
+    applyData(o,t,'实时 · '+o.checked_at,'LOCAL READ-ONLY');
+  }catch(e){
+    try{
+      const sc=PARAMS.get('sharecode');
+      const s=await fetch('snapshot.json'+(sc?'?sharecode='+encodeURIComponent(sc):'')).then(r=>r.json());
+      SNAP=s;LIVE=false;
+      const isPublic=s.mode==='public_snapshot'||PUBLIC_SNAP;
+      applyData(s.overview,s.tables,(isPublic?'公开快照':'静态快照')+' · '+s.exported_at,isPublic?'PUBLIC · SYNTHETIC':'SNAPSHOT');
+    }catch(e2){
+      document.getElementById('kpis').innerHTML='<div class="kpi span-12 bad">加载失败: '+esc(e2.message)+'</div>';
+    }
+  }
+}
+function applyData(o,t,modeTag,scopeTag){
+  OV=o;TBS=Array.isArray(t)?t:t.tables;
+  document.getElementById('mode-tag').textContent=modeTag;
+  document.getElementById('time-tag').textContent=scopeTag;
+  for(const x of TBS) x._dom=domainOf(x);
+  buildIndex();
+  renderKpis();renderCats();renderDocCheck();renderChips();
+  const el=document.getElementById('f-schema'),cur=el.value;
+  const vals=[...new Set(TBS.map(x=>x.schema))].sort();
+  el.innerHTML='<option value="">全部 schema</option>'+vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
+  el.value=cur;
+  document.getElementById('tbl-count').textContent=`${fmt(TBS.length)} 张活跃表 · ${fmt(o.active_views)} 个视图`;
+  renderTables();
+  const deep=PARAMS.get('table');
+  if(deep) setTimeout(()=>openByName(deep),60);
+}
+function kpi(k,v,sub,span='span-3',lvl='',dot=''){
+  return `<div class="kpi ${span} ${lvl}"><div class="k">${k}</div><div class="v">${v}</div><div class="sub">${sub}</div>${dot?`<i class="accent ${dot}"></i>`:''}</div>`;
+}
+function renderKpis(){
+  const o=OV,d=o.doc,bk=o.backup,fileOk=o.missing_files===0;
+  const bkOk=bk.exists&&bk.snapshot_id===o.latest_snapshot&&bk.active_files===o.active_files;
+  const domCoverage=DOMAINS.filter(x=>x.k!=='all'&&TBS.some(t=>t._dom===x.k)).length;
+  document.getElementById('kpis').innerHTML=[
+    kpi('活跃表 / 视图',`${fmt(o.active_tables)}<small>/ ${fmt(o.active_views)}</small>`,'BASE TABLE / VIEW','span-3','lvl-low','primary'),
+    kpi('活跃体积',`${o.active_gib.toFixed(2)}<small>GiB</small>`,`catalog 汇总 ${fmt(o.catalog_rows)} 行`,'span-3','','primary'),
+    kpi('Parquet 在位',`${fmt(o.active_files)}`,fileOk?'缺失 0 · PASS':`缺失 ${o.missing_files} · FAIL`,'span-3','',fileOk?'ok':'bad'),
+    kpi('最新快照',`${fmt(o.latest_snapshot)}`,`历史 ${o.snapshots} · scheduled ${o.scheduled_for_deletion}`,'span-3','lvl-low',o.snapshots>1?'warn':'ok'),
+    kpi('表级文档映射',`${fmt(d.table_doc_mapped)}<small>/ ${fmt(d.table_doc_total)}</small>`,`网页文档 ${d.web_docs} · 接口 ${d.web_apis}`,'span-4','','primary'),
+    kpi('字段级文档映射',`${fmt(d.column_doc_mapped)}<small>/ ${fmt(d.column_doc_total)}</small>`,`映射率 ${(d.column_doc_mapped/d.column_doc_total*100).toFixed(1)}% · 输出参数 → 物理列`,'span-4','lvl-high','primary'),
+    kpi('目录完整性',`${domCoverage}<small>/ 5 研究域</small>`,bkOk?'备份对齐 PASS':(bk.exists?'备份落后':'备份缺失'),'span-4','',bkOk?'ok':'warn')
+  ].join('');
+}
+function renderCats(){
+  const max=Math.max(...OV.categories.map(c=>c.gib),1);
+  const color=c=>c.category==='Tushare'?'var(--primary)':c.category.startsWith('FMP')?'var(--tertiary)':c.category==='EODHD'?'var(--ok)':'var(--on-surface-variant)';
+  document.getElementById('cats').innerHTML=OV.categories.map(c=>
+    `<div class="bar-row"><span class="lbl" title="${esc(c.category)}">${esc(c.category)}</span><div class="bar"><i style="width:${(c.gib/max*100).toFixed(1)}%;background:${color(c)}"></i></div><span class="num">${c.gib.toFixed(2)} GiB</span><span class="num">${c.tables} 表</span></div>`
+  ).join('');
+}
+function renderDocCheck(){
+  const d=OV.doc,miss=TBS.filter(x=>x.schema==='dwd'&&x.table.startsWith('ts_')&&x.source==='unmapped');
+  const zero=TBS.filter(x=>x.source==='tushare_doc'&&x.mapped_col_count===0);
+  const full=TBS.filter(x=>x.source==='tushare_doc'&&x.columns>0&&x.mapped_col_count===x.columns);
+  const chip=x=>`<span class="pill unmapped mono badge-link" style="margin:2px;display:inline-block" onclick="openDetail('${esc(x.schema)}','${esc(x.table)}')">${esc(x.table)}</span>`;
+  document.getElementById('doc-check').innerHTML=`
+    <div class="muted" style="margin-bottom:10px">${d.web_docs} 份 Tushare 网页文档（${d.web_apis} 个 api_name）→ table_doc ${d.table_doc_total} 表（命中 <span class="ok">${d.table_doc_mapped}</span>，未映射 <span class="warn">${d.table_doc_unmapped}</span>）→ table_column_doc ${d.column_doc_total} 列（命中 <span class="ok">${d.column_doc_mapped}</span>，${(d.column_doc_mapped/d.column_doc_total*100).toFixed(1)}%）</div>
+    <div style="margin-bottom:8px">表级已映射且<span class="ok">字段 100% 命中</span>（${full.length} 张） · 表级已映射但<span class="bad">字段 0 命中</span>（${zero.length} 张）${zero.length?'：'+zero.map(chip).join(''):''}</div>
+    <div style="margin-bottom:6px" class="muted">dwd.ts_* 无网页文档对应（${miss.length} 张）：</div>
+    <div>${miss.map(chip).join('')}</div>`;
+}
+function renderChips(){
+  document.getElementById('domain-chips').innerHTML=DOMAINS.map(d=>{
+    const n=d.k==='all'?TBS.length:TBS.filter(x=>x._dom===d.k).length;
+    return `<button class="chip ${DOMAIN===d.k?'on':''}" onclick="setDomain('${d.k}')">${d.label}<span class="cnt">${fmt(n)}</span></button>`;
+  }).join('');
+}
+function setDomain(k){DOMAIN=k;renderChips();renderTables();}
+function resetFilters(){
+  DOMAIN='all';document.getElementById('q').value='';
+  document.getElementById('f-schema').value='';document.getElementById('f-doc').value='';
+  renderChips();renderTables();
+}
+function renderTables(){
+  const q=document.getElementById('q').value.trim().toLowerCase();
+  const fs=document.getElementById('f-schema').value,fd=document.getElementById('f-doc').value;
+  const fdOk=x=>!fd||(fd==='partial'?(x.source==='tushare_doc'&&x.mapped_col_count<x.columns):x.source===fd);
+  const rows=TBS.filter(x=>(DOMAIN==='all'||x._dom===DOMAIN)&&(!fs||x.schema===fs)&&fdOk(x)&&
+    (!q||x.full.toLowerCase().includes(q)||x.title.toLowerCase().includes(q)||
+      String(x.api_name||'').toLowerCase().includes(q)||x.description.toLowerCase().includes(q)||
+      (IDX.get(x.full)||'').includes(q)));
+  document.getElementById('shown').textContent=`显示 ${fmt(rows.length)} / ${fmt(TBS.length)}`;
+  document.getElementById('tbody').innerHTML=rows.length?rows.map(x=>{
+    const cc=x.source!=='tushare_doc'?'muted':(x.mapped_col_count===x.columns?'ok':x.mapped_col_count===0?'bad':'warn');
+    const dm=domainMeta(x._dom);
+    const title=x.title?esc(x.title)+(x.api_name?` <span class="muted">(${esc(x.api_name)})</span>`:''):(x.doc_id?`<a href="${esc(x.doc_url)}" target="_blank" onclick="event.stopPropagation()">doc ${x.doc_id} ↗</a>`:'<span class="muted">—</span>');
+    return `<tr onclick="openDetail('${esc(x.schema)}','${esc(x.table)}')">
+      <td class="mono">${esc(x.full)}</td>
+      <td style="font-family:var(--font-body)"><span class="dom-tag ${dm.k}">${dm.label}</span></td>
+      <td style="font-family:var(--font-body)">${esc(x.category)}</td>
+      <td style="font-family:var(--font-body)">${title}</td>
+      <td class="num ${cc}">${x.mapped_col_count}/${x.columns}</td>
+      <td class="num">${x.columns}</td><td class="num">${x.files}</td>
+      <td class="num">${gi(x.gib)}</td><td class="num">${fmt(x.rows)}</td>
+    </tr>`;}).join(''):'<tr><td colspan="9"><div class="empty">无匹配数据表</div></td></tr>';
+}
+
+/* Synthetic Mock Row generator — public build never renders real preview rows */
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function synthVal(name,type,i){
+  const n=String(name||'').toLowerCase(),t=String(type||'').toUpperCase(),h=hashStr(n);
+  const k=(h%89)+i*13;
+  if(/ts_code|sec_code|symbol|stock_code|^code$/.test(n))
+    return ['SIM000001.SZ','SIM600000.SH','SIM000002.SZ','SIM300750.SZ','SIM688001.SH'][i%5];
+  if(/trade_time|^time$|hhmm/.test(n))
+    return ['09:30:00','10:15:00','11:30:00','13:05:00','14:55:00'][i%5];
+  if(/date|day$|_dt$|^dt$/.test(n)){
+    const d=String(20260105+i*3),iso=t.includes('DATE')&&!t.includes('VARCHAR');
+    return iso?`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6)}`:d;
+  }
+  if(t.includes('TIMESTAMP')) return `2026-01-0${1+i} 09:30:00`;
+  if(t.includes('DATE')) return `2026-01-0${1+i}`;
+  if(t.includes('BOOL')) return i%2===0?'true':'false';
+  if(/^(open|high|low|close|price|adj|nav|value|amount|turnover|rate|ratio|yield|multiplier|weight|pct|chg)/.test(n)||
+     /DOUBLE|FLOAT|DECIMAL|NUMERIC|HUGEINT/.test(t)) return (10+k/7+(i*0.37)).toFixed(4);
+  if(/INTEGER|BIGINT|TINYINT|SMALLINT/.test(t))
+    return /vol|amount|count|size|qty|num|rows|capital/.test(n)?(10000+k*37+i*101):(100+k+i*3);
+  if(/name|title|desc|company|manager|chairman|secretary|province|city|industry/.test(n))
+    return ['示例标的 A','示例标的 B','示例标的 C','示例标的 D','示例标的 E'][i%5];
+  if(/url|website|link/.test(n)) return 'https://example.invalid/synthetic';
+  if(t.includes('JSON')) return '{"synthetic":true}';
+  return `SYN_${String(name||'col').toUpperCase().slice(0,14)}_${i+1}`;
+}
+function synthRows(d){
+  const cols=(d.preview_cols&&d.preview_cols.length)?d.preview_cols:(d.columns||[]).map(c=>c.name);
+  const types=new Map((d.columns||[]).map(c=>[c.name,c.type]));
+  return {cols,rows:Array.from({length:5},(_,i)=>cols.map(c=>synthVal(c,types.get(c),i)))};
+}
+
+function openByName(name){
+  const hit=TBS.find(x=>x.full===name||x.table===name||x.full.toLowerCase()===String(name).toLowerCase());
+  if(hit) openDetail(hit.schema,hit.table);
+}
+function setDeepLink(full){
+  const u=new URL(location.href);
+  if(full) u.searchParams.set('table',full); else u.searchParams.delete('table');
+  history.replaceState(null,'',u.pathname+u.search+u.hash);
+}
+async function openDetail(s,t){
+  document.getElementById('scrim').classList.add('open');
+  document.getElementById('sheet').classList.add('open');
+  document.getElementById('dbody').innerHTML='<div class="empty">加载中...</div>';
+  document.getElementById('s-title').textContent=`${s}.${t}`;
+  document.getElementById('s-meta').innerHTML='<span class="pill">加载中</span>';
+  setDeepLink(`${s}.${t}`);
+  const r=LIVE?await fetch(`/api/table?schema=${encodeURIComponent(s)}&name=${encodeURIComponent(t)}`).then(x=>x.json())
+              :(SNAP?.details?.[`${s}.${t}`]||{error:'快照中无此表详情'});
+  if(r.error){document.getElementById('dbody').innerHTML='<div class="empty bad">'+esc(r.error)+'</div>';return;}
+  CUR=r;
+  const meta=TBS.find(x=>x.full===`${s}.${t}`)||{};
+  const dm=domainMeta(meta._dom||domainOf(meta)),span=r.span;
+  document.getElementById('s-meta').innerHTML=
+    `<span class="dom-tag ${dm.k}">${dm.label}</span><span class="pill">${esc(meta.category||r.schema)}</span>`+
+    `<span class="pill ${meta.source==='tushare_doc'?'mapped':'unmapped'}">${esc(r.doc?.title||'未映射网页文档')}</span>`;
+  const facts=[
+    ['列数',fmt(r.columns.length),'Schema 字段'],
+    ['表行数',fmt(meta.rows),'活跃文件汇总'],
+    ['体积 GiB',gi(meta.gib),`${fmt(meta.files)} 个 parquet`],
+    ['时间跨度',span?`${esc(span.min)} ~ ${esc(span.max)}`:'—',span?`来源列 ${esc(span.column)}`:'无可识别日期列']
+  ];
+  document.getElementById('dbody').dataset.facts=facts.map(f=>`<div class="fact"><div class="k">${f[0]}</div><div class="v">${f[1]}</div><div class="s">${f[2]}</div></div>`).join('');
+  switchTab('cols');
+}
+function closeSheet(){
+  document.getElementById('scrim').classList.remove('open');
+  document.getElementById('sheet').classList.remove('open');
+  setDeepLink(null);
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape') closeSheet();});
+function switchTab(tab){
+  TAB=tab;
+  for(const k of ['cols','prev','doc']) document.getElementById('tab-'+k).classList.toggle('on',k===tab);
+  const r=CUR;if(!r)return;
+  const body=document.getElementById('dbody');
+  const facts=body.dataset.facts||'';
+  if(tab==='cols'){
+    const mapped=r.columns.filter(c=>c.doc?.source==='tushare_doc').length;
+    body.innerHTML=facts+
+      `<div class="muted" style="font-size:12px;margin-bottom:10px">${r.columns.length} 列 · 命中网页文档参数 ${mapped} 列${r.doc?.doc_url?` · <a href="${esc(r.doc.doc_url)}" target="_blank">Tushare 文档 ↗</a>`:''}</div>`+
+      `<div class="tbl-wrap"><table><thead><tr><th class="num">#</th><th>列名</th><th>类型</th><th>业务说明</th><th>参数类型</th><th>默认显示</th><th>来源</th></tr></thead><tbody>`+
+      r.columns.map((c,i)=>`<tr><td class="num muted">${i+1}</td><td>${esc(c.name)}</td><td>${esc(c.type)}</td><td style="font-family:var(--font-body);white-space:normal">${esc(c.doc?.desc||'—')}</td><td>${esc(c.doc?.param_type||'')}</td><td>${esc(c.doc?.default_display||'')}</td><td style="font-family:var(--font-body)"><span class="pill ${c.doc?.source==='tushare_doc'?'mapped':'unmapped'}">${esc(c.doc?.source||'unmapped')}</span></td></tr>`).join('')+
+      `</tbody></table></div>`+
+      `<pre>活跃文件 ${r.files.length} 个\n${r.files.map(f=>`${f.path} · ${fmt(f.rows)} 行 · ${f.gib} GiB · snapshot ${f.snapshot}`).join('\n')}</pre>`;
+  }else if(tab==='prev'){
+    const isPublic=SNAP?.mode==='public_snapshot'||PUBLIC_SNAP;
+    const allowReal=!isPublic&&Array.isArray(r.preview)&&r.preview.length>0;
+    if(allowReal){
+      const cols=r.preview_cols||Object.keys(r.preview[0]);
+      body.innerHTML=facts+
+        `<div class="synth-note">真实样本预览 · 仅限私有验收环境（只读 LIMIT ${r.preview.length}）</div>`+
+        `<div class="tbl-wrap"><table><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>`+
+        r.preview.map(row=>`<tr>${cols.map(c=>`<td>${esc(row[c]??'')}</td>`).join('')}</tr>`).join('')+
+        `</tbody></table></div>`;
+    }else{
+      const s=synthRows(r);
+      body.innerHTML=facts+
+        `<div class="synth-note"><strong>合成示例 · Synthetic Mock Row</strong><span>由字段名与 DuckDB 类型生成，非真实行情样本，不含任何真实业务数据。</span></div>`+
+        `<div class="tbl-wrap"><table><thead><tr>${s.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>`+
+        s.rows.map(row=>`<tr>${row.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')+
+        `</tbody></table></div>`;
+    }
+  }else{
+    const w=r.web_doc;
+    if(!w){body.innerHTML=facts+'<div class="empty warn">该表暂无对应的 Tushare 网页文档（meta.tushare_doc 中无同名 api_name）。</div>';return;}
+    const pt=(title,arr)=>`<div style="margin-top:14px"><strong>${esc(title)}</strong> (${arr.length}) <div class="tbl-wrap"><table><thead><tr><th>名称</th><th>类型</th><th>默认显示</th><th>业务说明</th></tr></thead><tbody>${arr.map(p=>`<tr><td>${esc(p['名称']||'')}</td><td>${esc(p['类型']||'')}</td><td>${esc(p['默认显示']||'')}</td><td style="font-family:var(--font-body);white-space:normal">${esc(p['描述']||'')}</td></tr>`).join('')}</tbody></table></div></div>`;
+    body.innerHTML=facts+`<div class="kv">
+      <div class="k">doc_id</div><div>${w.doc_id} · <a href="${esc(w.url)}" target="_blank">${esc(w.url)} ↗</a></div>
+      <div class="k">标题</div><div style="font-family:var(--font-body)">${esc(w.title)}</div>
+      <div class="k">api_name</div><div>${esc(r.doc?.api_name||'')}</div>
+      <div class="k">描述</div><div style="font-family:var(--font-body)">${esc(w.description||'')}</div>
+      <div class="k">限量</div><div>${esc(w.limits||'')}</div>
+      <div class="k">权限</div><div>${esc(w.permission||'')}</div>
+      <div class="k">正文长度</div><div>${fmt(w.content_len)} 字符</div>
+    </div>${pt('输入参数',w.input_params||[])}${pt('输出参数',w.output_params||[])}`;
+  }
+}
+loadAll();
+</script>
+</body>
+</html>
