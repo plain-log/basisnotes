@@ -1,0 +1,122 @@
+# 全球事件流简报 - 6 板块信源配置与实体字典
+settings:
+  lookback_hours: 24
+  request_timeout: 15
+  user_agent: "BasisNotesBot/1.0 (+https://basisnotes.com)"
+
+sources:
+  # 1. 国际投行（官方公开洞察 + 聚合观点变更）
+  investment_banks:
+    - id: gnews_banks_macro
+      name: "Wall Street Bank Views"
+      type: rss
+      url: "https://news.google.com/rss/search?q=(%22Goldman+Sachs%22+OR+%22Morgan+Stanley%22+OR+JPMorgan+OR+BofA+OR+Citigroup+OR+UBS)+(%22raises%22+OR+%22cuts%22+OR+%22forecasts%22+OR+%22expects%22+OR+%22Fed%22)+when:2d&hl=en-US&gl=US&ceid=US:en"
+      enabled: true
+    - id: gs_insights
+      name: "Goldman Sachs Insights"
+      type: rss
+      url: "https://news.google.com/rss/search?q=site:goldmansachs.com/insights+when:7d&hl=en-US&gl=US&ceid=US:en"
+      enabled: true
+
+  # 2. X 头条（默认关闭需鉴权/易限流源，用 Google News 兜底）
+  x_headlines:
+    - id: x_elonmusk
+      name: "Elon Musk (X)"
+      type: rss
+      url: "https://rsshub.app/twitter/user/elonmusk"
+      enabled: false
+    - id: gnews_musk_x
+      name: "Musk & X Headlines (Fallback)"
+      type: rss
+      url: "https://news.google.com/rss/search?q=(%22Elon+Musk%22+OR+SpaceX+OR+xAI)+(AI+OR+chip+OR+policy+OR+Tesla+OR+Fed+OR+tariff)+when:1d&hl=en-US&gl=US&ceid=US:en"
+      enabled: true
+
+  # 3. 美股 7 姐妹（AAPL, MSFT, GOOGL, AMZN, NVDA, META, TSLA）
+  mag7:
+    - id: gnews_mag7
+      name: "Magnificent 7 News"
+      type: rss
+      url: "https://news.google.com/rss/search?q=(Apple+OR+Microsoft+OR+Nvidia+OR+Alphabet+OR+Google+OR+Amazon+OR+Meta+OR+Tesla)+(earnings+OR+guidance+OR+CapEx+OR+antitrust+OR+AI+OR+chip+OR+lawsuit+OR+acquisition)+when:1d&hl=en-US&gl=US&ceid=US:en"
+      enabled: true
+
+  # 4. 美联储与核心经济数据
+  fed_macro:
+    - id: gnews_fed
+      name: "Fed & Macro Data"
+      type: rss
+      url: "https://news.google.com/rss/search?q=(Fed+OR+%22Federal+Reserve%22)+(%22rate+hike%22+OR+%22rate+cut%22+OR+Powell+OR+CPI+OR+PCE+OR+payroll+OR+GDP+OR+inflation)+when:1d&hl=en-US&gl=US&ceid=US:en"
+      enabled: true
+    - id: wsj_markets
+      name: "WSJ Markets"
+      type: rss
+      url: "https://feeds.content.dowjones.io/public/rss/RSSMarketsMain"
+      enabled: true
+    - id: bloomberg_markets
+      name: "Bloomberg Markets"
+      type: rss
+      url: "https://www.bloomberg.com/feeds/markets/news.rss"
+      enabled: true
+
+  # 5. 懂王动态（政策、关税、出口管制、地缘）
+  trump:
+    - id: truth_trump
+      name: "Donald Trump (Truth Social)"
+      type: rss
+      url: "https://rsshub.app/truthsocial/user/realDonaldTrump"
+      enabled: false
+    - id: gnews_trump
+      name: "Trump Policy & Geopolitics"
+      type: rss
+      url: "https://news.google.com/rss/search?q=Trump+(tariff+OR+trade+OR+chip+OR+%22export+control%22+OR+Fed+OR+tax+OR+sanction+OR+bill)+when:1d&hl=en-US&gl=US&ceid=US:en"
+      enabled: true
+    - id: wsj_world
+      name: "WSJ World"
+      type: rss
+      url: "https://feeds.content.dowjones.io/public/rss/RSSWorldNews"
+      enabled: true
+
+  # 6. 半导体与 AI
+  semi_ai:
+    - id: openai_news
+      name: "OpenAI News"
+      type: rss
+      url: "https://openai.com/news/rss.xml"
+      enabled: true
+    - id: anthropic_news
+      name: "Anthropic News"
+      type: rss
+      # 官方无原生 RSS；备选镜像 https://rsshub.bestblogs.dev/anthropic/news
+      url: "https://news.google.com/rss/search?q=site:anthropic.com/news+when:7d&hl=en-US&gl=US&ceid=US:en"
+      enabled: true
+    - id: bloomberg_tech
+      name: "Bloomberg Tech"
+      type: rss
+      url: "https://www.bloomberg.com/feeds/technology/news.rss"
+      enabled: true
+    - id: gnews_semi
+      name: "Semiconductors & AI"
+      type: rss
+      url: "https://news.google.com/rss/search?q=(Nvidia+OR+TSMC+OR+ASML+OR+semiconductor+OR+OpenAI+OR+Anthropic)+(%22export+control%22+OR+chip+OR+model+OR+CapEx+OR+tariff)+when:1d&hl=en-US&gl=US&ceid=US:en"
+      enabled: true
+
+  # 7. 中文快讯（二手校验与快速翻译源，跨板块补充）
+  cn_flash:
+    - id: wallstreetcn_live
+      name: "华尔街见闻 7x24"
+      type: rss
+      # 公共 rsshub.app 节点常限流；备选中文聚合 https://news.google.com/rss/search?q=site:wallstreetcn.com+when:1d&hl=zh-CN&gl=CN&ceid=CN:zh-Hans
+      url: "https://rsshub.app/wallstreetcn/live/global"
+      enabled: false
+
+# 投行名称标准化字典（供 LLM 清洗与后处理使用）
+entity_aliases:
+  "Goldman Sachs": ["GS", "Goldman", "高盛"]
+  "Morgan Stanley": ["MS", "大摩", "摩根士丹利"]
+  "JPMorgan": ["JPM", "J.P. Morgan", "小摩", "摩根大通"]
+  "Bank of America": ["BofA", "美银", "美国银行"]
+  "Citigroup": ["Citi", "花旗"]
+  "UBS": ["瑞银"]
+  "Barclays": ["巴克莱"]
+  "Deutsche Bank": ["DB", "德银"]
+  "Standard Chartered": ["渣打"]
+  "Nomura": ["野村"]

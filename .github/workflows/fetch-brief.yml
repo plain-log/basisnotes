@@ -1,0 +1,69 @@
+name: Fetch Brief RSS Sources
+
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'Brief date YYYY-MM-DD (blank = current UTC date)'
+        required: false
+        type: string
+        default: ''
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: python -m pip install -r pipeline/briefs/requirements.txt
+
+      - name: Resolve target date
+        id: d
+        run: |
+          D="${{ inputs.date }}"
+          if [ -z "$D" ]; then D="$(date -u +%F)"; fi
+          echo "date=$D" >> "$GITHUB_OUTPUT"
+          echo "Target date: $D"
+
+      - name: Fetch RSS sources
+        run: |
+          if [ -n "${{ inputs.date }}" ]; then
+            python pipeline/briefs/fetch.py --date "${{ inputs.date }}"
+          else
+            python pipeline/briefs/fetch.py
+          fi
+
+      - name: Upload raw JSON artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: brief-raw-${{ steps.d.outputs.date }}
+          path: pipeline/briefs/raw/${{ steps.d.outputs.date }}.json
+          if-no-files-found: warn
+
+      - name: Source connectivity summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("pipeline/briefs/raw/${{ steps.d.outputs.date }}.json")
+          if not p.exists():
+              print("SUMMARY: raw JSON not produced")
+              raise SystemExit(0)
+          s = json.loads(p.read_text(encoding="utf-8"))["source_stats"]
+          ok = s.get("ok_sources", [])
+          failed = s.get("failed_sources", [])
+          print(f"SUMMARY: success={len(ok)} failed={len(failed)} total_fetched={s.get('total_fetched', 0)}")
+          print("OK_IDS: " + (", ".join(x["id"] for x in ok) or "none"))
+          print("FAILED_IDS: " + (", ".join(x["id"] for x in failed) or "none"))
+          for x in failed:
+              print(f"  - {x['id']}: {x.get('reason', '')}")
+          PY
