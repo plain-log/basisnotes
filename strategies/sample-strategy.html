@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>策略档案 Fact Sheet（样本模板）[TBD] | BASIS</title>
-  <meta name="description" content="策略档案 Fact Sheet 模板：纯收益与权重驱动口径，含目标、样本空间与调仓、记账口径、核心指标记分卡、压力窗口与权重漂移、证伪日志。数值待填 [TBD]。">
+  <title>策略档案 Fact Sheet：权重台账口径 | BASIS</title>
+  <meta name="description" content="策略档案 Fact Sheet：基于湖仓权重台账 strategy.strategy_rebalance_freq 的记账口径核验——1,119 个调仓组满仓率 64.70%，权重超配 0 例；收益类指标待权益曲线就绪后回填。纯权重口径，不含买卖建议。">
   <link rel="canonical" href="https://basisnotes.com/strategies/sample-strategy.html">
-  <meta property="og:title" content="策略档案 Fact Sheet（样本模板）[TBD] | BASIS">
-  <meta property="og:description" content="纯收益与权重驱动口径的策略档案模板：指标记分卡、压力窗口与证伪日志。数值待填 [TBD]。">
+  <meta property="og:title" content="策略档案 Fact Sheet：权重台账口径 | BASIS">
+  <meta property="og:description" content="权重驱动记账口径核验：1,119 个调仓组、满仓率 64.70%、超配 0 例；收益类指标待回填。">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://basisnotes.com/strategies/sample-strategy.html">
   <meta property="og:site_name" content="BASIS">
@@ -16,7 +16,7 @@
   {
     "@context": "https://schema.org",
     "@type": "Report",
-    "headline": "策略档案 Fact Sheet（样本模板）[TBD]",
+    "headline": "策略档案 Fact Sheet：权重台账口径",
     "datePublished": "2026-12-30",
     "dateModified": "2026-12-30",
     "publisher": {
@@ -43,37 +43,98 @@
 
   <main>
     <article>
-      <h1>策略档案 Fact Sheet：策略名称 [TBD]</h1>
+      <h1>策略档案 Fact Sheet：权重台账口径</h1>
       <p class="meta">
         <span>发布日期 <time datetime="2026-12-30">2026-12-30</time></span>
-        <span>口径版本 <span class="mono">[TBD]</span></span>
-        <span>状态 <span class="tag">Draft</span></span>
+        <span>台账区间 <span class="num">2019-01-02</span> ~ <span class="num">2026-11-06</span></span>
+        <span>口径版本 <span class="mono">DC-04</span></span>
+        <span>状态 <span class="tag">Weights Verified</span> <span class="tag">Returns Pending</span></span>
       </p>
 
       <section aria-labelledby="obj">
         <h2 id="obj">Objective — 目标</h2>
-        <p>[TBD]（策略研究目标，纯收益与权重驱动口径描述。）</p>
+        <p>为策略档案建立<strong>可核验的记账口径</strong>：以权重台账为唯一事实源，先证明「每个调仓日的权重声明自洽」，再在权益曲线就绪后补齐收益类指标。本档案仅描述权重结构与口径核验，不给出任何买卖建议、不记录价格或股数明细。</p>
       </section>
 
       <section aria-labelledby="univ">
         <h2 id="univ">Universe &amp; Rebalance — 样本空间与调仓</h2>
-        <p>样本空间：[TBD]；调仓频率：[TBD]；权重规则：[TBD]。</p>
+        <p>台账表：<code>strategy.strategy_rebalance_freq</code>（字段：strategy_id、frequency、rebalance_date、instrument_id、target_weight、rebalance_type）。</p>
+        <p>已登记档案：<span class="num">5</span> 个（strategy_id × frequency）组合，覆盖 <span class="num">2</span> 个策略族；调仓记录 <span class="num">2,029</span> 行、调仓日 <span class="num">1,119</span> 组，调仓类型 <code>regular</code> <span class="num">2,026</span> / <code>initial_config</code> <span class="num">3</span>。</p>
+        <div class="table-wrap">
+          <table>
+            <caption>权重台账档案概览（按 strategy_id × frequency 聚合，不含标的明细）。</caption>
+            <thead>
+              <tr>
+                <th scope="col">Strategy / Freq</th>
+                <th scope="col" class="num">Groups</th>
+                <th scope="col" class="num">Names / Group</th>
+                <th scope="col" class="num">Weight Range</th>
+                <th scope="col" class="num">Span</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">asset_allocation_index / D</td>
+                <td class="num">1</td>
+                <td class="num">3</td>
+                <td class="num">0.1429 – 0.5714</td>
+                <td class="num">2019-01-02</td>
+              </tr>
+              <tr>
+                <td class="mono">dividend_strategy / M</td>
+                <td class="num">84</td>
+                <td class="num">6</td>
+                <td class="num">0.1667（等权）</td>
+                <td class="num">2019-01-31 ~ 2025-12-31</td>
+              </tr>
+              <tr>
+                <td class="mono">lake_momentum / D</td>
+                <td class="num">232</td>
+                <td class="num">3</td>
+                <td class="num">0.3333（等权）</td>
+                <td class="num">2024-01-31 ~ 2024-12-31</td>
+              </tr>
+              <tr>
+                <td class="mono">lake_momentum / M</td>
+                <td class="num">12</td>
+                <td class="num">3</td>
+                <td class="num">0.3333（等权）</td>
+                <td class="num">2024-01-31 ~ 2024-12-31</td>
+              </tr>
+              <tr>
+                <td class="mono">zz1000_channel / D</td>
+                <td class="num">790</td>
+                <td class="num">1</td>
+                <td class="num">0 – 1（二元信号仓位）</td>
+                <td class="num">2019-01-04 ~ 2026-11-06</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section aria-labelledby="acct">
         <h2 id="acct">Accounting Basis — 记账口径</h2>
-        <p>收益口径：纯收益（总回报），复权方式 [TBD]；成本假设 [TBD]；现金与闲置权重处理 [TBD]。本档案不含任何买卖建议，不记录价格或股数明细。</p>
+        <p>调仓日权重声明须<strong>自洽</strong>：同一（strategy_id, frequency, rebalance_date）内 <code>target_weight</code> 之和 ≤ 1，未满仓部分视为现金/未建仓，不做隐性放大。</p>
+        <ul>
+          <li>调仓组总数 <span class="num">1,119</span>；权重和等于 <span class="num">1.000000</span> 的组 <span class="num">724</span>（<span class="num">64.70%</span>）。</li>
+          <li>权重和 <span class="num">&gt; 1</span> 的组 <span class="num">0</span>（超配违例 0 例）；未满仓组 <span class="num">395</span>（<span class="num">35.30%</span>），全部来自二元信号策略 <code>zz1000_channel</code>（信号未触发时权重为 0）。</li>
+          <li>本档案不含价格、股数、成交或买卖方向字段；标的层明细保留在湖仓内部台账，不在此页公开。</li>
+        </ul>
       </section>
 
       <section aria-labelledby="score">
         <h2 id="score">核心指标记分卡</h2>
         <div class="table-wrap">
           <table>
-            <caption>指标统一正向口径：数值越大越好。具体数值待核验填入。</caption>
+            <caption>记账口径类指标为湖仓实测值；收益类指标统一正向口径，待权益曲线就绪后回填。</caption>
             <thead>
               <tr><th scope="col">Metric</th><th scope="col">Definition</th><th scope="col" class="num">Value</th><th scope="col">Window</th></tr>
             </thead>
             <tbody>
+              <tr><td>调仓组数</td><td>Distinct (strategy, frequency, rebalance_date)</td><td class="num">1,119</td><td class="num">2019-01-02 ~ 2026-11-06</td></tr>
+              <tr><td>满仓率</td><td>权重和 = 1 的组占比</td><td class="num">64.70%</td><td class="num">同上</td></tr>
+              <tr><td>超配违例</td><td>权重和 &gt; 1 的组数（目标 0）</td><td class="num">0</td><td class="num">同上</td></tr>
               <tr><td>年化收益</td><td>Annualized Return</td><td class="num">[TBD]</td><td class="num">[TBD]</td></tr>
               <tr><td>年化波动</td><td>Annualized Volatility</td><td class="num">[TBD]</td><td class="num">[TBD]</td></tr>
               <tr><td>夏普比率</td><td>Sharpe Ratio</td><td class="num">[TBD]</td><td class="num">[TBD]</td></tr>
@@ -86,7 +147,8 @@
 
       <section aria-labelledby="stress">
         <h2 id="stress">压力窗口与权重漂移</h2>
-        <p>压力窗口：[TBD]（如极端波动区间）。权重漂移说明：[TBD]（再平衡偏离阈值与触发规则）。</p>
+        <p>压力窗口：<span class="tag">[TBD]</span>（待指定极端波动区间后回填）。</p>
+        <p>权重漂移口径：以调仓日为基准点，持有期权重偏离由标的价格变动驱动，偏离幅度需在下一调仓日前不超过既定阈值；<strong>阈值与检测实现当前尚未建立，标记 <span class="tag">Pending</span></strong>。台账侧可先确认的事实是：二元信号策略 <code>zz1000_channel</code> 的仓位在 0 与 1 之间跳变（非连续漂移），其跳变频率为 790 个调仓日中 395 次满仓（49.94% 触发率）。</p>
       </section>
 
       <section aria-labelledby="falsi">
@@ -99,9 +161,15 @@
             <tbody>
               <tr>
                 <td class="num">[TBD]</td>
-                <td>[TBD]</td>
+                <td>台账权重自洽（每个调仓日权重和 ≤ 1）</td>
+                <td>截至 2026-12-30 未被推翻：超配组 0 例</td>
                 <td>—</td>
+              </tr>
+              <tr>
+                <td class="num">[TBD]</td>
+                <td>收益类指标可由权益曲线回填</td>
                 <td>—</td>
+                <td>待权益曲线就绪</td>
               </tr>
             </tbody>
           </table>

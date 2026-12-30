@@ -65,7 +65,7 @@
         <h2 id="s2">2. 三地交易日映射表</h2>
         <div class="table-wrap">
           <table>
-            <caption>原始事件时间到各市场 trade_date 的映射。Rollover 规则：跨日界事件按所属交易所本地历日归属。</caption>
+            <caption>原始事件时间到各市场 trade_date 的映射。Rollover 规则：跨日界事件按所属交易所本地历日归属；A 股口径的交易日映射与核验规则见 <a href="../audits/cninfo-edgar-timestamps.html">Audits 页</a>（已实测：交易日历 8,795 天，映射规则为「严格小于发布日的最近一个交易日」）。</caption>
             <thead>
               <tr>
                 <th scope="col">Market (A/H/US)</th>

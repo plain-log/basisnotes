@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>巨潮资讯 vs SEC EDGAR：披露时间戳口径审计 [TBD] | BASIS</title>
-  <meta name="description" content="披露口径与时间戳审计模板：巨潮资讯（cninfo）与 SEC EDGAR 的原始时间戳字段对照、核验规则与差异样本计数。样本区间与数值待填 [TBD]。">
+  <title>巨潮资讯 vs SEC EDGAR：披露时间戳口径审计 | BASIS</title>
+  <meta name="description" content="披露口径与时间戳审计：A 股 dwd.ts_income 437,643 条样本，ann_date 非空率 100%，f_ann_date 一致率 96.27%，18.06% 披露日落在非交易日；港美股财报表无披露时间戳字段，缺口如实标注。">
   <link rel="canonical" href="https://basisnotes.com/audits/cninfo-edgar-timestamps.html">
-  <meta property="og:title" content="巨潮资讯 vs SEC EDGAR：披露时间戳口径审计 [TBD] | BASIS">
-  <meta property="og:description" content="披露时间戳口径审计：原始字段对照、核验规则与差异样本计数。数值待填 [TBD]。">
+  <meta property="og:title" content="巨潮资讯 vs SEC EDGAR：披露时间戳口径审计 | BASIS">
+  <meta property="og:description" content="A 股披露时间戳实测：437,643 样本、非空率 100%、一致率 96.27%、非交易日占比 18.06%；港美股字段缺口标注。">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://basisnotes.com/audits/cninfo-edgar-timestamps.html">
   <meta property="og:site_name" content="BASIS">
@@ -16,7 +16,7 @@
   {
     "@context": "https://schema.org",
     "@type": "TechArticle",
-    "headline": "巨潮资讯 vs SEC EDGAR：披露时间戳口径审计 [TBD]",
+    "headline": "巨潮资讯 vs SEC EDGAR：披露时间戳口径审计",
     "datePublished": "2026-12-30",
     "dateModified": "2026-12-30",
     "publisher": {
@@ -47,23 +47,23 @@
 
       <div class="exec-summary">
         <p><strong>Executive Summary</strong></p>
-        <p>1. 结论一：—（待样本核验后填入 [TBD]）</p>
-        <p>2. 结论二：—（待样本核验后填入 [TBD]）</p>
-        <p>3. 结论三：—（待样本核验后填入 [TBD]）</p>
+        <p>1. A 股披露时间戳完整可核验：<span class="num">dwd.ts_income</span> 共 <span class="num">437,643</span> 条样本，<code>ann_date</code> 非空率 <span class="num">100.00%</span>（<span class="num">0</span> 条空值）；<code>f_ann_date</code> 无空值，与 <code>ann_date</code> 完全一致 <span class="num">421,335</span> 条（<span class="num">96.27%</span>），<span class="num">10,713</span> 条（<span class="num">2.45%</span>）为更正/补充公告，<span class="num">5,595</span> 条（<span class="num">1.28%</span>）为披露早于计划日，两者必须分列，不得相互覆盖。</p>
+        <p>2. 披露日落在非交易日是常态而非异常：<span class="num">79,041</span> 条样本（<span class="num">18.06%</span>）的 <code>ann_date</code> 不在交易日历内，按「严格小于发布日的最近一个交易日」映射后平均滞后 <span class="num">1.14</span> 个自然日、最大 <span class="num">10</span> 天，不可映射样本 <span class="num">0</span> 条（交易日历 <span class="num">8,795</span> 天全覆盖）。</p>
+        <p>3. 港股与美股存在字段级缺口：<code>dwd.ts_hk_income</code>（<span class="num">2,183,916</span> 行）与 <code>dwd.ts_us_income</code>（<span class="num">7,697,209</span> 行）<strong>仅有报告期 <code>end_date</code>，没有披露时间戳字段</strong>，美股侧须回源 EDGAR submissions 才能做披露延迟审计；在此之前该侧结论标记 <span class="tag">Blocked</span>，禁止以报告期冒充披露日。</p>
       </div>
 
       <div class="meta">
-        <span>样本区间：[TBD]</span>
-        <span>覆盖市场：A 股（巨潮资讯）/ 美股（SEC EDGAR）</span>
-        <span>规则版本：<span class="mono">[TBD]</span></span>
-        <span>状态：<span class="tag">In Progress</span></span>
+        <span>样本区间：<span class="num">1995-07-05</span> ~ <span class="num">2026-12-08</span>（A 股披露日）</span>
+        <span>覆盖市场：A 股（已核验）/ H 股（字段缺失）/ US（字段缺失）</span>
+        <span>规则版本：<span class="mono">DC-04</span></span>
+        <span>状态：<span class="tag">A: Verified</span> <span class="tag">H/US: Blocked</span></span>
       </div>
 
       <section aria-labelledby="tbl">
-        <h2 id="tbl">结构化对照表（占位）</h2>
+        <h2 id="tbl">结构化对照表</h2>
         <div class="table-wrap">
           <table>
-            <caption>原始时间戳字段与经核验时间戳的对照及差异规则计数。</caption>
+            <caption>原始披露时间戳字段与经交易日历核验后的时间戳对照，以及差异规则的样本计数。</caption>
             <thead>
               <tr>
                 <th scope="col">Market</th>
@@ -76,25 +76,66 @@
             </thead>
             <tbody>
               <tr>
-                <td class="num">A (cninfo)</td>
-                <td class="mono">[TBD]</td>
+                <td class="num">A (CN)</td>
+                <td class="mono">dwd.ts_income.ann_date</td>
+                <td class="num">1995-07-05 ~ 2026-12-08</td>
+                <td class="num">映射交易日（严格小于发布日的最近交易日）</td>
+                <td>非空率 100.00%；落在非交易日者按 DC-04 映射（18.06%），平均滞后 1.14 天</td>
+                <td class="num">437,643</td>
+              </tr>
+              <tr>
+                <td class="num">A (CN)</td>
+                <td class="mono">dwd.ts_income.f_ann_date</td>
+                <td class="num">同 ann_date 区间</td>
+                <td class="num">与 ann_date 分列保留</td>
+                <td>一致 96.27% / 更正 2.45% / 早披露 1.28%；不覆盖、不取其一</td>
+                <td class="num">437,643</td>
+              </tr>
+              <tr>
+                <td class="num">A (CN) 审计意见</td>
+                <td class="mono">dwd.ts_fina_audit.ann_date</td>
+                <td class="num">1998-02-21 ~ 2026-11-02</td>
+                <td class="num">映射交易日（规则同上）</td>
+                <td>空值 150 条（0.15%）须剔除或回源；非交易日占比 17.91%</td>
+                <td class="num">99,526</td>
+              </tr>
+              <tr>
+                <td class="num">H (HK)</td>
+                <td class="mono">dwd.ts_hk_income.end_date</td>
                 <td class="num">[TBD]</td>
                 <td class="num">[TBD]</td>
-                <td>[TBD]</td>
-                <td class="num">—</td>
+                <td>无披露时间戳字段（仅报告期），须回源披露平台后回填</td>
+                <td class="num">2,183,916</td>
               </tr>
               <tr>
                 <td class="num">US (EDGAR)</td>
-                <td class="mono">[TBD]</td>
+                <td class="mono">dwd.ts_us_income.end_date</td>
                 <td class="num">[TBD]</td>
                 <td class="num">[TBD]</td>
-                <td>[TBD]</td>
-                <td class="num">—</td>
+                <td>无披露时间戳字段（仅报告期 / report_type），须回源 EDGAR submissions</td>
+                <td class="num">7,697,209</td>
+              </tr>
+              <tr>
+                <td class="num">US (EDGAR)</td>
+                <td class="mono">dwd.ts_us_balancesheet.end_date</td>
+                <td class="num">[TBD]</td>
+                <td class="num">[TBD]</td>
+                <td>同上，字段缺失待回源</td>
+                <td class="num">3,330,887</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p>口径备注：原始时间戳以披露平台返回字段为准；核验时间戳以交易所官方日历与 [TBD] 交叉确认。差异规则定义见 [TBD]。</p>
+      </section>
+
+      <section aria-labelledby="rule">
+        <h2 id="rule">核验规则与口径说明</h2>
+        <ul>
+          <li>交易日历基准：<code>dwd.ts_daily</code> 去重 <span class="num">8,795</span> 个交易日（A 股口径，不含北交所）。</li>
+          <li>映射规则：取<strong>严格小于</strong>发布日的最近一个交易日（DC-04 口径）；样本区间内不可映射 <span class="num">0</span> 条。</li>
+          <li>差异分类：<code>ann_date</code> 与 <code>f_ann_date</code> 分别统计一致 / 更正 / 早披露三档，禁止用其中一档覆盖另一档。</li>
+          <li>数据来源声明：本页数值为 BASIS 本地湖仓（<code>dwd.*</code>）实测结果，其披露日期字段为第三方转录口径；与巨潮资讯 / SEC EDGAR 直采字段的一一对应关系尚待回源核验（<span class="tag">Pending</span>）。本页不含任何行情价格或个股明细。</li>
+        </ul>
       </section>
     </article>
   </main>
