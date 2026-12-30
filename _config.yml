@@ -1,0 +1,22 @@
+# GitHub Pages (legacy Jekyll build) 配置
+# 目的：把 briefs 流水线源码 pipeline/ 移出公开发布面，
+#       仓库内仍保留在原路径，GitHub Actions 工作流引用不变。
+# 注意：自定义 exclude 会覆盖 Jekyll 默认排除列表，故默认项一并保留。
+exclude:
+  - sass-cache
+  - .sass-cache
+  - .jekyll-cache
+  - gemfiles
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - vendor/bundle/
+  - vendor/cache/
+  - vendor/gems/
+  - vendor/ruby/
+  - pipeline
+  - .github
+
+# 站点元信息（供 Jekyll 使用）
+title: BASIS
+description: 全球市场与量化研究记录

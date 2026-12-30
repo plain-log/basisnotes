@@ -20,3 +20,6 @@ User-agent: PerplexityBot
 Allow: /
 
 Sitemap: https://basisnotes.com/sitemap.xml
+
+# RSS feed（按更新顺序订阅）
+# https://basisnotes.com/feed.xml

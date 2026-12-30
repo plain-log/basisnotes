@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>BASIS — 跨市场数据底座与时间戳审计</title>
+    <link>https://basisnotes.com/</link>
+    <description>BASIS：跨市场数据底座、时间戳审计与全球事件冲击研究。Cross-market data infrastructure, timestamp audits and global event impact research.</description>
+    <language>zh-CN</language>
+    <lastBuildDate>Thu, 31 Dec 2026 00:40:15 +0800</lastBuildDate>
+    <atom:link href="https://basisnotes.com/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>策略档案 Fact Sheet：净值口径与权重台账 | BASIS</title>
+      <link>https://basisnotes.com/strategies/sample-strategy.html</link>
+      <guid isPermaLink="true">https://basisnotes.com/strategies/sample-strategy.html</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 +0800</pubDate>
+      <description>策略档案 Fact Sheet：两条证据链——权重台账 1,119 个调仓组满仓率 64.70%、超配 0 例；权威净值曲线重算 3 条策略 + 2 条短窗回测的 CAGR/波动/夏普/最大回撤（截至 2026-12-30），并与库内存量口径逐窗口对账。口径与历史记录，不构成投资建议。</description>
+    </item>
+    <item>
+      <title>披露时间戳口径审计：巨潮直采 ↔ SEC EDGAR | BASIS</title>
+      <link>https://basisnotes.com/audits/cninfo-edgar-timestamps.html</link>
+      <guid isPermaLink="true">https://basisnotes.com/audits/cninfo-edgar-timestamps.html</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 +0800</pubDate>
+      <description>披露时间戳回源审计：A 股用巨潮直采 647 万条公告反推披露日，还原规则（announcementTime + 1 天）命中率 95.58%；美股 EDGAR 直采 88.8 万条受理时刻，盘后受理 38.41%、跨日受理 13.34%。附转录层字段缺口与补救路径。</description>
+    </item>
+    <item>
+      <title>BASIS | Cross-Market Data, Timestamp Audits &amp; Global Event Impact</title>
+      <link>https://basisnotes.com/</link>
+      <guid isPermaLink="true">https://basisnotes.com/</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 +0800</pubDate>
+      <description>BASIS：跨市场数据底座、时间戳审计与全球事件冲击研究。面向搜索引擎与 AI 爬虫的机器可读事实锚点。Cross-market data infrastructure, timestamp audits and global event impact research.</description>
+    </item>
+    <item>
+      <title>湖仓验收台 · DuckLake Governance Console | BASIS</title>
+      <link>https://basisnotes.com/lakehouse/</link>
+      <guid isPermaLink="true">https://basisnotes.com/lakehouse/</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0800</pubDate>
+      <description>DuckLake 量化研究湖仓的只读验收面板：活跃表、视图、parquet 文件、字段 Schema 与 Tushare 文档映射，纯静态快照、零外部依赖。</description>
+    </item>
+    <item>
+      <title>Briefs — 全球事件流简报 | BASIS</title>
+      <link>https://basisnotes.com/briefs/</link>
+      <guid isPermaLink="true">https://basisnotes.com/briefs/</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0800</pubDate>
+      <description>BASIS 全球事件流简报归档：国际投行、X 头条、美股 7 姐妹、美联储与宏观数据、政策动态、半导体与 AI。</description>
+    </item>
+  </channel>
+</rss>
