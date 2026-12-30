@@ -8,6 +8,7 @@ import json
 import logging
 import re
 import sys
+import time
 import xml.etree.ElementTree as ET
 from datetime import date as date_type, datetime, timedelta, timezone
 from pathlib import Path
@@ -140,13 +141,23 @@ def strip_html(text: str) -> str:
 
 def http_get(url: str, timeout: int, user_agent: str) -> bytes:
     headers = {"User-Agent": user_agent, "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*"}
-    if requests is not None:
-        r = requests.get(url, headers=headers, timeout=timeout)
-        r.raise_for_status()
-        return r.content
-    req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read()
+    for attempt, delay in enumerate((0, 2, 5)):
+        if delay:
+            time.sleep(delay)
+        try:
+            if requests is not None:
+                r = requests.get(url, headers=headers, timeout=timeout)
+                if r.status_code == 429 and attempt < 2:
+                    continue
+                r.raise_for_status()
+                return r.content
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read()
+        except Exception as exc:  # noqa: BLE001
+            if getattr(exc, "code", None) == 429 and attempt < 2:
+                continue
+            raise
 
 
 def parse_feed(content: bytes, source: dict, now_utc: datetime) -> list[dict]:
@@ -226,6 +237,7 @@ def fetch_all(target_date: date_type) -> dict:
                 continue
             s = dict(src, _section=section)
             sid, sname = s["id"], s["name"]
+            time.sleep(0.6)  # throttle Google News queries to avoid 429
             try:
                 content = http_get(s["url"], timeout, ua)
                 entries = parse_feed(content, s, now)
