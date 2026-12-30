@@ -1,0 +1,176 @@
+/* BASIS — Swiss International Typographic Style, cold-white paper */
+:root {
+  --bg: #FAFAFA;
+  --surface: #FFFFFF;
+  --ink: #111111;
+  --muted: #525252;
+  --rule: #E2E2E2;
+  --accent: #1E3A5F;
+  --mono: ui-monospace, "SF Mono", "Menlo", "Consolas", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, "Segoe UI", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.65;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0 auto;
+  max-width: 820px;
+  padding: 3rem 1.5rem 4rem;
+}
+
+/* zero radius / shadow / gradient / transition — global */
+*, *::before, *::after {
+  border-radius: 0;
+  box-shadow: none;
+  background-image: none;
+  transition: none;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ---- header / masthead ---- */
+.masthead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 1rem;
+  margin-bottom: 2rem;
+}
+.brand {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.35em;
+  color: var(--ink);
+}
+.site-nav a {
+  margin-left: 1.25rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.site-nav a:hover { color: var(--accent); }
+
+/* ---- subtitle block ---- */
+.subtitle { margin-bottom: 2.5rem; }
+.subtitle .en { font-size: 1.15rem; font-weight: 600; margin: 0; }
+.subtitle .zh { font-size: 0.95rem; color: var(--muted); margin: 0.25rem 0 0; }
+
+/* ---- sections ---- */
+section { margin-bottom: 2.5rem; }
+h1 { font-size: 1.5rem; line-height: 1.35; margin: 0 0 0.5rem; }
+h2 {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 0.35rem;
+  margin: 0 0 0.9rem;
+}
+h3 { font-size: 1rem; margin: 1.5rem 0 0.4rem; }
+
+/* ---- tables: horizontal rules only ---- */
+.table-wrap { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  background: var(--surface);
+}
+caption {
+  text-align: left;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 0.4rem;
+}
+th, td {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--rule);
+  border-left: none;
+  border-right: none;
+  vertical-align: top;
+}
+thead th {
+  border-bottom: 1px solid var(--ink);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+td.num, th.num, .num, time, code, .tag {
+  font-variant-numeric: tabular-nums;
+}
+code, .mono { font-family: var(--mono); font-size: 0.88em; }
+
+/* ---- meta strip & tags ---- */
+.meta {
+  font-size: 0.82rem;
+  color: var(--muted);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: 0.5rem 0;
+  margin: 1rem 0 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  padding: 0 0.35rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* ---- exec summary ---- */
+.exec-summary {
+  background: var(--surface);
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+  padding: 0.9rem 1rem;
+  margin-bottom: 1rem;
+  font-size: 0.92rem;
+}
+.exec-summary p { margin: 0.25rem 0; }
+
+/* ---- ordered causal chain ---- */
+ol.chain { padding-left: 1.4rem; }
+ol.chain li { margin-bottom: 0.5rem; }
+
+/* ---- footer ---- */
+footer {
+  border-top: 1px solid var(--ink);
+  margin-top: 3rem;
+  padding-top: 1rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+footer .contact { margin-bottom: 0.35rem; }
+
+/* ---- print ---- */
+@media print {
+  html { background: #fff; }
+  body { max-width: none; padding: 0; font-size: 11pt; }
+  .site-nav { display: none; }
+  a { color: var(--ink); text-decoration: none; }
+  table { font-size: 9pt; }
+  h2, section { break-inside: avoid; }
+}
